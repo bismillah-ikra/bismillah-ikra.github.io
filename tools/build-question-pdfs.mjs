@@ -105,6 +105,15 @@ try {
     }
     const header = await readFile(pdf); if (header.subarray(0,5).toString() !== '%PDF-') throw Error(`PDF oluşturulamadı: ${course.name}`);
     if (wordOutput) await writeFile(join(wordOutput, `${course.id}.docx`), buildQuestionDocx(course.name, sets));
+    if (wordOutput && course.id === 'din-bilim-iliskisi') {
+      for (const id of ['50-calisma-sorusu-gruba-atilan', '245-soru-bankasi']) {
+        const extra = course.sets.find(set => set.topics.some(topic => topic.id === id));
+        const topic = extra?.topics.find(item => item.id === id);
+        const questions = extra?.questions.filter(question => question.topic === id) || [];
+        if (!topic || questions.length !== (id.startsWith('50-') ? 50 : 245)) throw Error(`Eksik soru seti: ${id}`);
+        await writeFile(join(wordOutput, `${id}.docx`), buildQuestionDocx(course.name, [{name: topic.name, topics: [{name: topic.name, questions}]}]));
+      }
+    }
     console.log(`${course.name}: ${course.sets.reduce((n,s)=>n+s.questions.length,0)} soru`);
   }
 } finally {

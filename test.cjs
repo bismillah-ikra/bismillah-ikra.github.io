@@ -758,6 +758,9 @@ test('Gruba atılan 50 soru ayrı başlıkta orijinal anahtarla çözülür',()=
   assert.match(h.html(),/50 Çalışma Sorusu-Gruba atılan/);
   h.nav('ders/'+extra+'/lesson/'+topic);
   assert.match(h.html(),/<h1>50 Çalışma Sorusu-Gruba atılan<\/h1>/);
+  assert.ok(h.html().includes('href="./soru-word/'+topic+'.docx"'));
+  assert.match(h.html(),/Word olarak indir/);
+  assert.equal(fs.readFileSync('dist/soru-word/'+topic+'.docx').readUInt32LE(0),0x04034b50);
   h.app.actions['topic-quick'](topic);h.flush();
   assert.deepEqual(Array.from(h.app.getRun().ids),ids);
   assert.doesNotMatch(h.html(),/✓ Doğru cevap/);
@@ -780,6 +783,9 @@ test('245 soruluk kaynak test görselleri ve anahtarıyla çalışır',()=>{
   assert.match(h.html(),/245 Çalışma Sorusu-Gruba atılan/);
   h.nav('ders/'+set+'/lesson/'+topic);
   assert.match(h.html(),/245 Çalışma Sorusu-Gruba atılan/);
+  assert.ok(h.html().includes('href="./soru-word/'+topic+'.docx"'));
+  assert.match(h.html(),/Word olarak indir/);
+  assert.equal(fs.readFileSync('dist/soru-word/'+topic+'.docx').readUInt32LE(0),0x04034b50);
   h.app.actions['topic-quick'](topic);h.flush();
   assert.equal(h.app.getRun().ids.length,245);
   assert.match(h.html(),/assets\/bank245\/parts\/001-0.webp/);

@@ -484,9 +484,11 @@
   function lesson(id){const t=topics[id];if(!t)return academy();
     if(D.weekly){
       const questions=D.questions.filter(q=>q.topic===id);
+      const groupWord = activeCourse==='din-bilim-iliskisi-4-sikli' && ['50-calisma-sorusu-gruba-atilan','245-soru-bankasi'].includes(id)
+        ? `<div class="actions"><a class="secondary" href="./soru-word/${esc(id)}.docx${document.querySelector('meta[name="site-release"]')?.content?'?v='+encodeURIComponent(document.querySelector('meta[name="site-release"]').content):''}" download="${esc(t.name)}.docx">Word olarak indir ↓</a></div>` : '';
       main.innerHTML=backLink(practiceHref('academy'),D.topicLabel?'Başlık listesine dön':'Hafta listesine dön')+
         heading(isExtraSet()?'EK SORULAR':'HAFTALIK SORU SETİ',esc(t.name),`${questions.length} soru`)+
-        `<div class="actions week-study-action" id="week-study-action">${btn(weekSolveLabel(id),'topic-quick',id)}</div><div class="bank-list">${questions.map(q=>card(q)).join('')}</div><div class="actions" style="margin-top:24px">${btn('Bu testi PDF indir','pdf-topic',id,'secondary')}</div>`;
+        groupWord+`<div class="actions week-study-action" id="week-study-action">${btn(weekSolveLabel(id),'topic-quick',id)}</div><div class="bank-list">${questions.map(q=>card(q)).join('')}</div><div class="actions" style="margin-top:24px">${btn('Bu testi PDF indir','pdf-topic',id,'secondary')}</div>`;
       return;
     }
     const context=lookup[teacherContext];const record=context&&state.records[context.id];
