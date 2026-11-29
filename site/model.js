@@ -3,7 +3,7 @@
   const normalize=s=>String(s).toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
   const empty=version=>({version,records:{},bookmarks:[],history:[],theme:'light'});
   const retiredAnswer=-1;
-  const isRetiredAnswer=(q,choice)=>Number.isInteger(q.retiredChoice)&&choice===retiredAnswer;
+  const isRetiredAnswer=(q,choice)=>(Number.isInteger(q.retiredChoice)||Array.isArray(q.choiceMap))&&choice===retiredAnswer;
   function createRun(type,ids,now=Date.now(),minutes=0){
     return {type,ids:[...ids],index:0,answers:{},times:{},flags:[],startedAt:now,tickAt:now,
       elapsed:0,deadline:minutes?now+minutes*60000:null,finished:false,recorded:false};
@@ -85,6 +85,19 @@
     migrateAnswers(state.activeRun?.answers);
     migrateRecords(state.activeRun?.recordBaselines);
   }
+  function migrateChoiceOrder(state,questions){
+    const maps=new Map(questions.filter(q=>Array.isArray(q.choiceMap)).map(q=>[q.id,q.choiceMap]));
+    const convert=(id,choice)=>maps.has(id)&&Number.isInteger(choice)&&choice>=0&&choice<maps.get(id).length
+      ? maps.get(id)[choice] : choice;
+    const records=items=>{for(const [id,record] of Object.entries(items||{})){
+      if(Number.isInteger(record?.lastAnswer))record.lastAnswer=convert(id,record.lastAnswer);
+    }};
+    const answers=items=>{for(const [id,choice] of Object.entries(items||{}))items[id]=convert(id,choice);};
+    records(state.records);
+    for(const entry of state.history)answers(entry?.answers);
+    answers(state.activeRun?.answers);
+    records(state.activeRun?.recordBaselines);
+  }
   function load(storage,version,progressKey='muskam-progress'){
     try{if(storage.getItem('muskam-consent')!=='yes')return {state:empty(version),consent:false};
       const parsed=JSON.parse(storage.getItem(progressKey)||'null');
@@ -104,6 +117,6 @@
       else{storage.removeItem(progressKey);storage.removeItem('muskam-consent');}return true;
     }catch{return false;}
   }
-  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices};
+  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.MuskamModel=api;
 })(typeof window!=='undefined'?window:globalThis);

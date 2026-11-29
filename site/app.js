@@ -31,6 +31,7 @@
   const restored=M.load(storage,D.version);
   let state=restored.state,consent=restored.consent,theme=window.SiteTheme.get();
   if(restored.previousVersion==='din-bilim-9-hafta-v1')M.migrateFourChoices(state,D.questions);
+  if(['din-bilim-9-hafta-v1','din-bilim-four-choice-v1'].includes(restored.previousVersion))M.migrateChoiceOrder(state,D.questions);
   const courseProgress=new Map([[defaultCourse,state]]);
   const courseRuns=new Map();
   let run=null,route='',renderedHash='',lessonLevel=1,teacherContext=null,confirmAction=null,toastTimer=null;

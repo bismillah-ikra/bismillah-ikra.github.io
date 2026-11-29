@@ -523,6 +523,26 @@ test('Dört şık güncellemesi önceki cevapları, sonuçları ve açık deneme
   const reloaded=harness(published,storage,true);
   assert.equal(reloaded.app.getRun().answers[kept],q.correct);
 });
+test('Seçenek sırası değişirken kayıtlı cevapların anlamı ve açık deneme korunur',()=>{
+  const storage=fakeStorage(),previous=M.empty('din-bilim-four-choice-v1');
+  previous.records={'Q12-02':{lastAnswer:0,lastCorrect:true},'Q055':{lastAnswer:1,lastCorrect:false}};
+  previous.history=[{answers:{'Q12-02':0,'Q055':1},correct:1,wrong:1}];
+  previous.activeRun=M.createRun('exam',['Q12-02','Q055']);
+  previous.activeRun.answers={'Q12-02':0,'Q055':1};
+  previous.activeRun.recordBaselines={'Q12-02':{lastAnswer:0,lastCorrect:true}};
+  M.persist(storage,previous,true);
+  const h=harness(published,storage,true),state=h.app.getState(),run=h.app.getRun();
+  assert.equal(state.records['Q12-02'].lastAnswer,3);
+  assert.equal(state.records.Q055.lastAnswer,-1);
+  assert.equal(state.history[0].answers['Q12-02'],3);
+  assert.equal(state.history[0].answers.Q055,-1);
+  assert.equal(run.answers['Q12-02'],3);
+  assert.equal(run.recordBaselines['Q12-02'].lastAnswer,3);
+  assert.ok(M.isRetiredAnswer(published.questions.find(q=>q.id==='Q055'),-1));
+  h.nav('run');h.flush();
+  const reloaded=harness(published,storage,true);
+  assert.equal(reloaded.app.getRun().answers['Q12-02'],3);
+});
 test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeriyor',()=>{
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,11);
