@@ -791,6 +791,17 @@ test('245 soruluk kaynak test görselleri ve anahtarıyla çalışır',()=>{
   assert.match(h.html(),/assets\/bank245\/parts\/001-0.webp/);
   h.app.actions.answer('1');h.flush();
   assert.match(h.html(),/PDF cevap anahtarı B/);
+  assert.match(h.html(),/ideolojik bir yorum/);
+});
+test('Yayımlanan sorular cevap harfinden ayrı bir açıklama içerir',()=>{
+  const h=harness(published,fakeStorage(),true);
+  for(const [set,data] of [['din-bilim-ana',published],...Object.entries(h.window.PAYLASIM_COURSE_DATA)]){
+    for(const question of [...data.questions,...(data.reinforcement||[])]){
+      const explanation=question.explanation?.trim() || question.options[question.correct]?.explanation?.trim();
+      assert.ok(explanation, set+' '+question.id);
+      assert.doesNotMatch(explanation,/^(?:Kaynak testte|Bu soru için açıklama|(?:Orijinal|PDF) cevap anahtarı)/i,set+' '+question.id);
+    }
+  }
 });
 test('Ana ve ek sorular birlikte filtrelenir, kayıtlar karışmaz',()=>{
   const storage=fakeStorage(),h=harness(published,storage,true);
