@@ -13,6 +13,7 @@ globalThis.PaylasimCatalog = {
   extraCourseIds: new Set(['hadis', 'kelam', 'tefsir']),
   folders: {
     'ders-notlari': { title: 'Ders Notları', description: 'Ders sırasında veya sonrasında hazırlanan notlar.', icon: 'book' },
-    'calisma-dosyalari': { title: 'Çalışma Dosyaları', description: 'Tekrar, çalışma ve sınav hazırlığı için dosyalar.', icon: 'folder' }
+    'calisma-dosyalari': { title: 'Çalışma Dosyaları', description: 'Tekrar ve çalışma için dosyalar.', icon: 'folder' },
+    'sinav-hazirligi': { title: 'Sınav Hazırlığı', description: 'Sınava hazırlanmak için sorular ve dosyalar.', icon: 'folder', course: 'ornek-hadis-metinleri' }
   }
 };

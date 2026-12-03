@@ -23,6 +23,7 @@
   const currentPage = () => location.hash || '#dersler';
   const numberFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
   const fileNameOrder = new Intl.Collator('tr-TR', { numeric: true });
+  const availableFolders = course => Object.entries(folders).filter(([, folder]) => !folder.course || folder.course === course);
 
   let files = [];
   let fileListState = 'loading';
@@ -84,7 +85,7 @@
   }
 
   function showCourse(course) {
-    const cards = Object.entries(folders).map(([key, folder], index) => `
+    const cards = availableFolders(course).map(([key, folder], index) => `
       <a class="card folder-card" href="${courseUrl(course, key)}">
         <div class="card-top"><span class="card-icon ${index ? 'tone-sand' : ''}">${icon(folder.icon)}</span>${arrow()}</div>
         <div><h3>${folder.title}</h3><p class="meta">${folder.description}</p></div>
@@ -115,7 +116,7 @@
 
   function showFolder(course, folder) {
     const records = forFolder(course, folder);
-    const switches = Object.entries(folders).map(([key, value]) =>
+    const switches = availableFolders(course).map(([key, value]) =>
       `<a href="${courseUrl(course, key)}"${key === folder ? ' aria-current="page"' : ''}>${icon(value.icon)}${value.title}</a>`).join('');
     const rows = records.map(record => `
       <div class="file" role="listitem">
@@ -144,6 +145,7 @@
         <p class="meta">${folders[folder].description}</p>
       </div>
       <nav class="switcher" aria-label="Dosya bölümleri">${switches}</nav>
+      ${course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi' ? '<div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>' : ''}
       <div class="section-line"><h2>Dosyalar</h2>${fileListState === 'ready' ? `<span class="meta">${records.length} PDF</span>` : ''}</div>
       ${fileList}`;
   }
@@ -155,7 +157,7 @@
     const folder = inExtras ? nestedFolder : item;
     if (inExtras && !extraCourseIds.has(course)) showExtraCourses();
     else if (!courseById.has(course)) showCourses();
-    else if (Object.hasOwn(folders, folder)) showFolder(course, folder);
+    else if (Object.hasOwn(folders, folder) && (!folders[folder].course || folders[folder].course === course)) showFolder(course, folder);
     else showCourse(course);
   }
 
