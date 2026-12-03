@@ -42,6 +42,14 @@ export async function buildLessonArchive(root, output) {
           record.wordUrl = urlPrefix + encodeURIComponent(wordFilename) + '?v=' + wordVersion;
           record.wordName = word.name;
         }
+        const testFilename = filename.replace(/\.pdf$/i, '.html');
+        const testEntry = entries.find(entry => entry.isFile() && entry.name === testFilename);
+        if (testEntry) {
+          const test = await readFile(join(source, testFilename));
+          await writeFile(join(destination, testFilename), test);
+          record.testUrl = urlPrefix + encodeURIComponent(testFilename) + '?v=' +
+            createHash('sha256').update(test).digest('hex').slice(0, 16);
+        }
         files.push(record);
       }
     }

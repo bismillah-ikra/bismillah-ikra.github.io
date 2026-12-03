@@ -125,6 +125,7 @@
           <span class="meta">${numberFormat.format(record.size / 1024)} KB</span>
         </div>
         <div class="file-actions">
+          ${record.testUrl ? `<a class="file-action" href="${esc(record.testUrl)}">Testi çöz</a>` : ''}
           <a class="file-action file-open" href="./dersler/pdf.html?file=${encodeURIComponent(record.url)}&amp;version=${encodeURIComponent(record.version)}&amp;back=${encodeURIComponent(currentPage())}" aria-label="${esc(record.name)} dosyasını aç">${icon('openFile')}Aç</a>
           ${downloadActions(record)}
         </div>
