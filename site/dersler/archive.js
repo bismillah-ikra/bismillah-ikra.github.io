@@ -23,7 +23,7 @@
   const currentPage = () => location.hash || '#dersler';
   const numberFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
   const fileNameOrder = new Intl.Collator('tr-TR', { numeric: true });
-  const availableFolders = course => Object.entries(folders).filter(([, folder]) => !folder.course || folder.course === course);
+  const availableFolders = course => Object.entries(folders).filter(([key, folder]) => key !== 'sinav-hazirligi' && (!folder.course || folder.course === course));
 
   let files = [];
   let fileListState = 'loading';
@@ -172,6 +172,7 @@
     const inExtras = section === 'ek-dersler';
     const course = inExtras ? item : section;
     const folder = inExtras ? nestedFolder : item;
+    if (course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi') { location.replace('#ders/ornek-hadis-metinleri/sinav-hazirligi'); return; }
     if (inExtras && !extraCourseIds.has(course)) showExtraCourses();
     else if (!courseById.has(course)) showCourses();
     else if (Object.hasOwn(folders, folder) && (!folders[folder].course || folders[folder].course === course)) showFolder(course, folder);

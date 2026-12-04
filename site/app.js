@@ -194,7 +194,7 @@
     menuToggle.setAttribute('aria-expanded',String(open));
     if(restoreFocus)menuToggle.focus();
   }
-  const practicePages = new Set(['quick','academy','lesson','bank','extras','exam','wrong','saved','analysis','settings','about','run','result','review','inspect','history']);
+  const practicePages = new Set(['quick','academy','lesson','bank','extras','exam','sinav-hazirligi','wrong','saved','analysis','settings','about','run','result','review','inspect','history']);
   function refreshChrome(){
     const page=route.split('/')[0];
     filterToggle.hidden=!['bank','about'].includes(page);
@@ -215,7 +215,8 @@
     if(inPractice){
       const mainSet=datasets[parentId],mainProgress=loadCourseProgress(parentId);
       const wrongCount=wrongIds(mainSet,mainProgress).length;
-      navigation.innerHTML=navItems.map(([id,ic,label])=>{
+      const courseNav=parentId==='ornek-hadis-metinleri' ? navItems.flatMap(item=>item[0]==='exam'?[item,['sinav-hazirligi','exam','Sınav hazırlığı']]:[item]) : navItems;
+      navigation.innerHTML=courseNav.map(([id,ic,label])=>{
         const count=id==='bank'?mainSet.questions.length+(datasets[extraSetsByCourse.get(parentId)]?.questions.length||0):id==='wrong'?wrongCount:0;
         const name=id==='academy'&&!mainSet.weekly?'Akademi':label;
         const current=parentId===activeCourse&&id===active?'page':'';
@@ -766,6 +767,30 @@
     <div class="setting-row"><div><h3>${consent?'Bu cihazda saklama açık':'Yalnız bu oturumda çalışıyorsun'}</h3><p>Bu seçeneği kapatmak kalıcı kayıtları kaldırır; mevcut oturumdaki çalışman devam eder. Ortak cihazda yerel kayıtları başkaları görebilir. Uygulama diğer ziyaretçilere sonuçlarını göstermez.</p></div><span class="tag">${consent?'YEREL KAYIT':'OTURUM'}</span></div>
     <div class="setting-row"><div><h3>Kayıtları temizle</h3><p>Bu uygulamanın yerel kayıtları ve oturumdaki çözüm verileri silinir; yanlışlar, yer imleri ve sonuç geçmişi sıfırlanır.</p></div>${btn('Kayıtları temizle','clear','','secondary')}</div></section>
     <section class="lesson-section"><h2>Gizlilik bildirimi</h2><p>Uygulama cevaplarını, puanlarını veya yer imlerini herhangi bir merkezi API’ye göndermez. Uygulamada reklam, analiz pikseli, harici yazı tipi çağrısı ve canlı yapay zekâ bağlantısı yoktur.</p></section></div>`;}
+  function sinavHazirligi(){
+    if(catalogId()!=='ornek-hadis-metinleri'){main.innerHTML=emptyContent('', 'Sınav hazırlığı', 'Bu ders için henüz sınav hazırlığı eklenmedi.');return;}
+    const base='./materials/ornek-hadis-metinleri/sinav-hazirligi/';
+    const filename=encodeURIComponent('Örnek Hadis Metinleri Sınav Soruları');
+    const pdf=base+filename+'.pdf', word=base+filename+'.docx';
+    const viewer='./dersler/pdf.html?file='+encodeURIComponent(pdf)+'&back='+encodeURIComponent('#ders/ornek-hadis-metinleri/sinav-hazirligi');
+    main.innerHTML=heading('', 'Sınav hazırlığı')+`<section class="panel exam-preparation">
+      <p>Örnek Hadis Metinleri sınav sorularını çözebilir veya dosyaları açıp indirebilirsin.</p>
+      <div class="actions"><a class="button" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>
+        <details class="exam-format">
+          <summary>Sınav nasıl olacak? </summary>
+          <div class="exam-format-content">
+            <p><strong>Sınavda 20 kısa, dört şıklı soru olacak.</strong> Her sorunun tek doğru cevabı var.</p>
+            <ul>
+              <li><strong>Çeviri ağırlıklı.</strong> Birbirine yakın şıklar arasından Arapça ibarenin kelime dizilişine ve anlamına uygun Türkçeyi seçin. Hocanın verdiği örnekte <bdi lang="ar" dir="rtl">الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى</bdi> ifadesi “Üstteki el alttaki elden hayırlıdır” anlamına gelir.</li>
+              <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
+              <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
+            </ul>
+            <p class="meta">Kadir Paksoy’un 13. dersteki sınav açıklaması</p>
+          </div>
+        </details>
+      <div class="actions"><a class="secondary" href="${viewer}">PDF aç</a><a class="secondary" href="${pdf}" download>PDF indir</a><a class="secondary" href="${word}" download>Word indir</a></div>
+    </section>`;
+  }
   function finishNow(showResult=true){
     const wasFinished=run.finished;M.finish(run,state,lookup);
     if(!wasFinished&&run.type==='exam')for(const id of run.ids){const q=lookup[id];if(q.owner&&Object.hasOwn(run.answers,id)){M.record(loadCourseProgress(q.owner),{...q,id:q.originalId},run.answers[id],run.times[id]||0);delete state.records[id];}}
@@ -807,6 +832,7 @@
       else if(run&&!run.finished)navigate('run');else start('quick',D.questions.map(q=>q.id));
     }
     else if(page==='academy')academy();else if(page==='lesson')lesson(id);else if(page==='bank'||page==='about')bank();
+    else if(page==='sinav-hazirligi')sinavHazirligi();
     else if(page==='extras')main.innerHTML=emptyContent(courseTitle(false),'Ek sorular','Bu ders için henüz ek soru eklenmedi.');
     else if(page==='wrong'||page==='saved')collection(page);else if(page==='exam')exam();else if(page==='analysis')analysis();
     else if(page==='settings')settings();else if(page==='run'){if(run?.finished)navigate('result');else runView();}
