@@ -47,6 +47,39 @@
 :root[data-page="dersler"] .button:hover { background: #354e6d; }
 :root[data-page="dersler"] .button:disabled { opacity: .58; cursor: wait; }
 :root[data-page="dersler"] .practice-link { margin-top: 12px; }
+:root[data-page="dersler"] .exam-format > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+:root[data-page="dersler"] .exam-format > summary::-webkit-details-marker { display: none; }
+:root[data-page="dersler"] .exam-format > summary:hover,
+:root[data-page="dersler"] .exam-format[open] > summary { background: var(--blue-soft); }
+:root[data-page="dersler"] .exam-format > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-page="dersler"] .exam-format > summary .icon { width: 14px; height: 14px; transform: rotate(90deg); }
+:root[data-page="dersler"] .exam-format[open] > summary .icon { transform: rotate(-90deg); }
+:root[data-page="dersler"] .exam-format-content {
+  max-width: 70ch;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.6;
+}
+:root[data-page="dersler"] .exam-format-content ul { margin: 8px 0; padding-inline-start: 20px; }
+:root[data-page="dersler"] .exam-format-content li + li { margin-top: 6px; }
+:root[data-page="dersler"] .exam-format-content [lang="ar"] { font: 1.25em 'Noto Naskh Arabic', serif; }
 :root[data-page="dersler"] .button svg { width: 17px; height: 17px; }
 :root[data-page="dersler"] .files { border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); }
 :root[data-page="dersler"] .file { display: flex; gap: 12px; align-items: center; padding: 13px 16px; }

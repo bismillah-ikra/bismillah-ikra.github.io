@@ -140,15 +140,31 @@
     } else {
       fileList = '<div class="files empty">Bu bölümde henüz PDF yok.</div>';
     }
+    const previousExamFormat = main.querySelector('.exam-format');
+    const examFormatHadFocus = previousExamFormat?.contains(document.activeElement);
     main.innerHTML = archiveNav({ course, folder }) + `
       <div class="page-head"><div class="eyebrow">${esc(courseById.get(course))}</div>
         <h1>${folders[folder].title}</h1>
         <p class="meta">${folders[folder].description}</p>
       </div>
       <nav class="switcher" aria-label="Dosya bölümleri">${switches}</nav>
-      ${course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi' ? '<div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>' : ''}
+      ${course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi' ? `
+        <details class="exam-format"${previousExamFormat?.open ? ' open' : ''}>
+          <summary>Sınav nasıl olacak? ${icon('chevron')}</summary>
+          <div class="exam-format-content">
+            <p><strong>Sınavda 20 kısa, dört şıklı soru olacak.</strong> Her sorunun tek doğru cevabı var.</p>
+            <ul>
+              <li><strong>Çeviri ağırlıklı.</strong> Birbirine yakın şıklar arasından Arapça ibarenin kelime dizilişine ve anlamına uygun Türkçeyi seçin. Hocanın verdiği örnekte <bdi lang="ar" dir="rtl">الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى</bdi> ifadesi “Üstteki el alttaki elden hayırlıdır” anlamına gelir.</li>
+              <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
+              <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
+            </ul>
+            <p class="meta">Kadir Paksoy’un 13. dersteki sınav açıklaması</p>
+          </div>
+        </details>
+        <div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>` : ''}
       <div class="section-line"><h2>Dosyalar</h2>${fileListState === 'ready' ? `<span class="meta">${records.length} PDF</span>` : ''}</div>
       ${fileList}`;
+    if (examFormatHadFocus) main.querySelector('.exam-format > summary')?.focus({ preventScroll: true });
   }
 
   function render() {
