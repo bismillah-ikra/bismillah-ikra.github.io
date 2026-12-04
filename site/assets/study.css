@@ -224,7 +224,7 @@
 .prep-heading span { color:var(--muted); }
 .prep-questions { display:grid; gap:16px; }
 .prep-question .meta-line { padding-right:0; }
-.prep-question .prep-arabic { font-family:'Noto Naskh Arabic',serif; font-size:clamp(24px,3vw,32px); line-height:1.9; text-align:right; overflow-wrap:anywhere; }
+.prep-question .prep-arabic { font-family:'Noto Naskh Arabic',serif; font-size:36px; font-weight:400; line-height:1.9; text-align:right; overflow-wrap:anywhere; }
 .prep-question .explanations { margin-top:16px; }
 .prep-week-nav { display:flex; justify-content:space-between; gap:12px; margin-top:24px; }
 @media(max-width:600px){.prep-toolbar { align-items:stretch; } .prep-toolbar>div:first-child, .prep-toolbar select { width:100%; } .prep-downloads { margin-inline-start:0; } .prep-week-nav button { flex:1; }}
