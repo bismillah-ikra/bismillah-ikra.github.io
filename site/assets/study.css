@@ -228,3 +228,5 @@
 .prep-question .explanations { margin-top:16px; }
 .prep-week-nav { display:flex; justify-content:space-between; gap:12px; margin-top:24px; }
 @media(max-width:600px){.prep-toolbar { align-items:stretch; } .prep-toolbar>div:first-child, .prep-toolbar select { width:100%; } .prep-downloads { margin-inline-start:0; } .prep-week-nav button { flex:1; }}
+
+.prep-exam-stem { display:block; font:400 36px/1.9 'Noto Naskh Arabic',serif; text-align:right; overflow-wrap:anywhere; }

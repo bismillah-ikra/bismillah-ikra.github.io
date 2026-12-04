@@ -43,6 +43,7 @@
   const extraBankTopics=new Set();
   const examWeeks=new Set();
   const examExtraTopics=new Set();
+  const examPrepWeeks=new Set();
   const examSources=new Set(['main']);
   let examConfig={topic:'',count:Math.min(20,D.questions.length),minutes:0};
   function loadQuestions(){
@@ -55,6 +56,11 @@
     if(extra){
       for(const t of extra.topics)topics['extra:'+t.id]={...t,id:'extra:'+t.id,name:'Ek sorular · '+t.name};
       for(const q of extra.questions)lookup['extra:'+q.id]={...q,id:'extra:'+q.id,originalId:q.id,owner:extraId,topic:'extra:'+q.topic,topicName:'Ek sorular · '+(extra.topics.find(t=>t.id===q.topic)?.name||'')};
+    }
+    if(activeCourse==='ornek-hadis-metinleri')for(const week of window.EXAM_PREPARATION_WEEKS||[]){
+      const topic='prep:'+week.week, topicName='Sınav hazırlığı · '+week.week+'. Hafta';
+      topics[topic]={id:topic,name:topicName};
+      for(const q of week.questions){const id=topic+':'+q.number;lookup[id]={id,topic,topicName,number:q.number,stem:q.arabic,options:q.choices.map(text=>({text})),correct:'ABCD'.indexOf(q.key),preparation:true};}
     }
     // Kayıtlar, soru kümesi geçici olarak değişse bile saklanır.
   }
@@ -112,7 +118,7 @@
     bankSources.clear();
     bankSources.add('main');
     examWeeks.clear();
-    examExtraTopics.clear();examSources.clear();examSources.add('main');
+    examExtraTopics.clear();examPrepWeeks.clear();examSources.clear();examSources.add('main');
     examConfig={topic:'',count:Math.min(20,D.questions.length),minutes:0};
     teacherContext=null;
     lessonLevel=1;
@@ -247,7 +253,7 @@
   const emptyContent=(label,title,text)=>heading(label,title)+`<div class="empty"><p>${text}</p></div>`;
   const stats=items=>`<div class="stat-grid">${items.map(([value,label])=>`<div class="stat"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>`;
   const originalImage=(url,alt)=>`<img class="original-source-image" src="${esc(url)}" alt="${esc(alt)}" loading="lazy">`;
-  const questionContent=q=>q.sourceImage?originalImage(q.sourceImage,`${q.number}. sorunun PDF görüntüsü`):rich(q.stem);
+  const questionContent=q=>q.sourceImage?originalImage(q.sourceImage,`${q.number}. sorunun PDF görüntüsü`):q.preparation?`<span class="prep-exam-stem" lang="ar" dir="rtl">${esc(q.stem)}</span>`:rich(q.stem);
   const lessonLabel=i=>`${i+1}. Ders`;
   function weekCards(){
     const cards=D.topics.map(t=>{
@@ -536,9 +542,10 @@
   }
   const weekSummary=weeks=>weeks.size?weeks.size+' hafta seçildi':'Tüm haftalar';
   function weekPicker(scope,weeks,resetLabel,choices=D.topics,title='Hafta seç'){
+    const byWeek=title==='Hafta seç'||scope==='exam-prep';
     return `<details class="week-filter"${weeks.size?' open':''}>
-      <summary id="${scope}-week-toggle">${title} <span class="week-filter-summary" id="${scope}-week-summary" aria-live="polite">${title==='Hafta seç'?weekSummary(weeks):weeks.size?weeks.size+' başlık seçildi':'Tüm başlıklar'}</span></summary>
-      <p class="small-copy">${title==='Hafta seç'?'Birden fazla hafta seçebilirsin. Seçim yapmazsan tüm haftalar dahil edilir.':'Birden fazla başlık seçebilirsin. Seçim yapmazsan tüm başlıklar dahil edilir.'}</p>
+      <summary id="${scope}-week-toggle">${title} <span class="week-filter-summary" id="${scope}-week-summary" aria-live="polite">${byWeek?weekSummary(weeks):weeks.size?weeks.size+' başlık seçildi':'Tüm başlıklar'}</span></summary>
+      <p class="small-copy">${byWeek?'Birden fazla hafta seçebilirsin. Seçim yapmazsan tüm haftalar dahil edilir.':'Birden fazla başlık seçebilirsin. Seçim yapmazsan tüm başlıklar dahil edilir.'}</p>
       <div class="week-filter-options" role="group" aria-label="${esc(title)}">${choices.map(({id,name})=>`
         <label class="week-filter-option"><input type="checkbox" name="${scope}-week" value="${esc(id)}"${weeks.has(id)?' checked':''}> ${esc(name)}</label>`).join('')}</div>
       <button class="text-button" type="button" id="clear-${scope}-weeks" data-action="clear-${scope}-weeks"${weeks.size?'':' disabled'}>${resetLabel}</button>
@@ -547,7 +554,7 @@
   function changeWeek(scope,weeks,input){
     if(input.checked)weeks.add(input.value);
     else weeks.delete(input.value);
-    document.getElementById(scope+'-week-summary').textContent=scope==='extra-bank'||scope==='exam-extra'||D.topicLabel
+    document.getElementById(scope+'-week-summary').textContent=scope==='extra-bank'||scope==='exam-extra'||(D.topicLabel&&scope!=='exam-prep')
       ?(weeks.size?weeks.size+' başlık seçildi':'Tüm başlıklar'):weekSummary(weeks);
     document.getElementById('clear-'+scope+'-weeks').disabled=!weeks.size;
   }
@@ -680,7 +687,8 @@
     const main=examSources.has('main')?(D.weekly?questionsForWeeks(examWeeks):D.questions.filter(q=>!examConfig.topic||q.topic===examConfig.topic)):[];
     const extraId=extraSetsByCourse.get(activeCourse),extra=datasets[extraId];
     const extras=examSources.has('extra')&&extra?extra.questions.filter(q=>!examExtraTopics.size||examExtraTopics.has(q.topic)).map(q=>lookup['extra:'+q.id]):[];
-    return [...main,...extras];
+    const preparation=examSources.has('preparation')&&activeCourse==='ornek-hadis-metinleri'?Object.values(lookup).filter(q=>q.preparation&&(!examPrepWeeks.size||examPrepWeeks.has(q.topic))):[];
+    return [...main,...extras,...preparation];
   };
   const examPresets=[10,20,30,40];
   function examPreset(action,value,label=value){
@@ -707,9 +715,10 @@
       (run?.type==='exam'?(run.finished?`<div class="notice exam-resume">Denemen tamamlandı. ${btn('Deneme sonucunu gör','result','','secondary')}</div>`:`<div class="notice exam-resume"><strong>Devam eden denemen var.</strong> Süreli denemede sayaç işlemeye devam eder. ${btn('Denemeye devam et','resume','','secondary')}</div>`):'')+
       `<form class="panel exam-setup" id="exam-form">
         <h2>Denemeni oluştur</h2>
-        <fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label></fieldset>
+        <fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınav hazırlığı soruları</label>`:''}</fieldset>
         ${examSources.has('main')?(D.weekly?D.topicLabel?weekPicker('exam',examWeeks,'Tüm başlıkları dahil et',D.topics,'Başlık seç'):weekPicker('exam',examWeeks,'Tüm haftaları dahil et'):`<label class="form-field exam-field">${weekOrTopic}<select id="exam-topic">${topicOptions(examConfig.topic)}</select></label>`):''}
         ${examSources.has('extra')&&extraSetsByCourse.has(activeCourse)?weekPicker('exam-extra',examExtraTopics,'Tüm ek başlıkları dahil et',datasets[extraSetsByCourse.get(activeCourse)].topics,'Ek soru başlığı seç'):''}
+        ${examSources.has('preparation')&&activeCourse==='ornek-hadis-metinleri'?weekPicker('exam-prep',examPrepWeeks,'Tüm hazırlık haftalarını dahil et',(window.EXAM_PREPARATION_WEEKS||[]).map(w=>({id:'prep:'+w.week,name:w.week+'. Hafta'})),'Hazırlık haftası seç'):''}
         <div class="form-grid exam-fields">
           <div>
             <label class="form-field exam-field">Soru sayısı
@@ -730,7 +739,7 @@
         <button class="primary" id="exam-start" type="submit"${count?'':' disabled'}>Denemeyi başlat</button>
       </form>`;
   }
-  function topicTable(byTopic){return `<div class="table-scroll"><table><thead><tr><th scope="col">${weekOrTopic}</th><th scope="col">Doğru</th><th scope="col">Yanlış</th><th scope="col">Boş</th><th scope="col">Başarı</th></tr></thead><tbody>${Object.entries(byTopic).map(([id,g])=>`<tr><td><a href="${practiceHref(id.startsWith('extra:')?'bank':'lesson/'+id)}">${esc(topics[id]?.name||id)}</a></td><td>${g.correct}</td><td>${g.wrong}</td><td>${g.blank}</td><td>${Math.round(g.correct/g.total*100)}%<div class="bar-track"><div class="bar-fill" style="width:${g.correct/g.total*100}%"></div></div></td></tr>`).join('')}</tbody></table></div>`;}
+  function topicTable(byTopic){return `<div class="table-scroll"><table><thead><tr><th scope="col">${weekOrTopic}</th><th scope="col">Doğru</th><th scope="col">Yanlış</th><th scope="col">Boş</th><th scope="col">Başarı</th></tr></thead><tbody>${Object.entries(byTopic).map(([id,g])=>`<tr><td><a href="${practiceHref(id.startsWith('prep:')?'sinav-hazirligi':id.startsWith('extra:')?'bank':'lesson/'+id)}">${esc(topics[id]?.name||id)}</a></td><td>${g.correct}</td><td>${g.wrong}</td><td>${g.blank}</td><td>${Math.round(g.correct/g.total*100)}%<div class="bar-track"><div class="bar-fill" style="width:${g.correct/g.total*100}%"></div></div></td></tr>`).join('')}</tbody></table></div>`;}
   function result(){if(!run?.finished)return navigate(run?'run':'academy');const r=M.score(run,lookup),wrongs=run.ids.filter(id=>Object.hasOwn(run.answers,id)&&run.answers[id]!==lookup[id].correct);
     main.innerHTML=`<div class="result-heading"><div>${heading(courseTitle(),run.type==='exam'?'Deneme sonucu':'Çalışma sonucu',`${r.total} soruluk ${run.type==='exam'?'deneme':run.type==='reinforce'?'pekiştirme':'çalışma'} tamamlandı.`)}</div><div class="score-big">${r.percent}<small> / 100</small></div></div>`+
       stats([[r.correct,'Doğru'],[r.wrong,'Yanlış'],[r.blank,'Boş'],[time(r.time),'Toplam oturum süresi']])+`<div class="actions">${btn('Tüm cevapları incele','review','','secondary')}${wrongs.length?btn('Yanlışları yeniden çöz','run-wrongs'):''}<a href="${practiceHref('exam')}" class="secondary">Yeni deneme oluştur</a>${backLink('#home','Ana sayfaya dön')}</div>
@@ -995,6 +1004,7 @@
       document.getElementById('exam-week-toggle').focus();
     },
     'clear-exam-extra-weeks':()=>{examExtraTopics.clear();exam();document.getElementById('exam-extra-week-toggle').focus();},
+    'clear-exam-prep-weeks':()=>{examPrepWeeks.clear();exam();document.getElementById('exam-prep-week-toggle').focus();},
     'close-bank-filters':()=>setBankFilters(false,true),
     'retry-wrongs':()=>start('quick',wrongIds()),'retry-saved':()=>start('quick',state.bookmarks),
     bookmark:id=>{state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];save();render(false);toast(state.bookmarks.includes(id)?'Soru tekrar defterine kaydedildi.':'Yer imi kaldırıldı.');},
@@ -1182,6 +1192,9 @@
       updateExamCountLimit();
     }else if(el.name==='exam-extra-week'){
       changeWeek('exam-extra',examExtraTopics,el);
+      updateExamCountLimit();
+    }else if(el.name==='exam-prep-week'){
+      changeWeek('exam-prep',examPrepWeeks,el);
       updateExamCountLimit();
     }else if(el.name==='exam-source'){
       if(el.checked)examSources.add(el.value);else examSources.delete(el.value);

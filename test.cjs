@@ -87,7 +87,7 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false){
   class Clock extends Date{static now(){return now;}}
   const ctx=vm.createContext({window,document,localStorage,location,Date:Clock,console,setTimeout:()=>0,clearTimeout(){},setInterval:fn=>intervals.push(fn)});
   window.MUSKAM_DATA=JSON.parse(JSON.stringify(data));
-  const files=['assets/theme.js','dersler/courses.js','model.js','prayers.js','app.js'];
+  const files=['assets/theme.js','dersler/courses.js','model.js','prayers.js','exam-preparation-data.js','app.js'];
   if(withImportedCourses)files.unshift('course-data.js');
   for(const file of files)vm.runInContext(fs.readFileSync('./dist/'+file,'utf8'),ctx);
   return {nodes,node,window,document,events,winEvents,intervals,app:window.MuskamApp,html:()=>node('main').innerHTML,
@@ -1094,6 +1094,24 @@ test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel k
   }
   console.log('✓ Görsel kopyalama ve desteklenmeyen cihazda alternatifler doğrulandı');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+test('Denemede hazırlık haftaları seçilir, yeniden yüklenir ve değerlendirilir',()=>{
+  const storage=fakeStorage(),h=harness(published,storage,true),route='ders/ornek-hadis-metinleri/';
+  h.nav(route+'exam');assert.match(h.html(),/Sınav hazırlığı soruları/);
+  h.events.change({target:{id:'remember',checked:true}});
+  h.events.change({target:{name:'exam-source',value:'main',checked:false}});
+  h.events.change({target:{name:'exam-source',value:'preparation',checked:true}});
+  for(const week of [1,2,3])h.events.change({target:{name:'exam-prep-week',value:'prep:'+week,checked:true}});
+  h.app.actions['exam-count']('23');h.app.actions['start-exam']();h.flush();
+  const run=h.app.getRun();assert.equal(run.ids.length,23);assert.ok(run.ids.every(id=>/^prep:[123]:/.test(id)));
+  h.app.actions.answer('0');const id=run.ids[0],answer=run.answers[id];assert.equal(answer,0);
+  const reopened=harness(published,storage,true);reopened.nav(route+'run');
+  assert.equal(reopened.app.getRun().ids.length,23);assert.equal(reopened.app.getRun().answers[id],0);
+  reopened.app.actions.finish();reopened.node('confirm-ok').click();reopened.flush();
+  const history=reopened.app.getState().history.at(-1);assert.equal(history.total,23);assert.equal(history.blank,22);
+  const match=/^prep:(\d+):(\d+)$/.exec(id),q=reopened.window.EXAM_PREPARATION_WEEKS[Number(match[1])-1].questions[Number(match[2])-1];
+  assert.equal(history.correct,Number(q.key==='A'));assert.equal(history.wrong,Number(q.key!=='A'));
+  reopened.app.actions.review();reopened.flush();assert.match(reopened.html(),/Doğru cevap/);
+});
 test('Sınav hazırlığında 104 soru ve seçilen görünüm kayıtla korunur',()=>{
   const context={window:{}};vm.runInNewContext(fs.readFileSync('dist/exam-preparation-data.js','utf8'),context);
   const weeks=context.window.EXAM_PREPARATION_WEEKS;
