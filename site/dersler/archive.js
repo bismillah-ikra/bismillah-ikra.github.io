@@ -158,10 +158,9 @@
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
               <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
             </ul>
-            <p class="meta">Kadir Paksoy’un 13. dersteki sınav açıklaması</p>
           </div>
         </details>
-        <div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>` : ''}
+        <div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav hazırlığı sorularını çöz</a></div>` : ''}
       <div class="section-line"><h2>Dosyalar</h2>${fileListState === 'ready' ? `<span class="meta">${records.length} PDF</span>` : ''}</div>
       ${fileList}`;
     if (examFormatHadFocus) main.querySelector('.exam-format > summary')?.focus({ preventScroll: true });

@@ -767,15 +767,34 @@
     <div class="setting-row"><div><h3>${consent?'Bu cihazda saklama açık':'Yalnız bu oturumda çalışıyorsun'}</h3><p>Bu seçeneği kapatmak kalıcı kayıtları kaldırır; mevcut oturumdaki çalışman devam eder. Ortak cihazda yerel kayıtları başkaları görebilir. Uygulama diğer ziyaretçilere sonuçlarını göstermez.</p></div><span class="tag">${consent?'YEREL KAYIT':'OTURUM'}</span></div>
     <div class="setting-row"><div><h3>Kayıtları temizle</h3><p>Bu uygulamanın yerel kayıtları ve oturumdaki çözüm verileri silinir; yanlışlar, yer imleri ve sonuç geçmişi sıfırlanır.</p></div>${btn('Kayıtları temizle','clear','','secondary')}</div></section>
     <section class="lesson-section"><h2>Gizlilik bildirimi</h2><p>Uygulama cevaplarını, puanlarını veya yer imlerini herhangi bir merkezi API’ye göndermez. Uygulamada reklam, analiz pikseli, harici yazı tipi çağrısı ve canlı yapay zekâ bağlantısı yoktur.</p></section></div>`;}
+  function prepState(){
+    if(!state.examPreparation)state.examPreparation={week:1,answers:{}};
+    return state.examPreparation;
+  }
+  function prepCard(q,week){
+    const chosen=prepState().answers[week+'-'+q.number],answered='ABCD'.includes(chosen||'') && !!chosen;
+    return `<article class="bank-item prep-question" id="prep-question-${week}-${q.number}"><div class="bank-content">
+      <div class="meta-line"><span class="badge">${week}. Hafta</span><span class="number">${q.number}. soru</span></div>
+      <h3 class="prep-arabic" lang="ar" dir="rtl">${esc(q.arabic)}</h3>
+      <div class="options" role="group" aria-label="${q.number}. soru cevap seçenekleri">${q.choices.map((choice,i)=>{
+        const letter=letters[i];let cls=answered&&letter===q.key?' correct':answered&&letter===chosen?' wrong':'';
+        return `<button class="option${cls}" data-action="prep-answer" data-id="${week}/${q.number}/${letter}" aria-pressed="${chosen===letter}"${answered?' disabled':''}><span class="letter">${letter}</span><span class="option-copy"><span>${esc(choice)}</span>${answered&&letter===q.key?'<span class="status-text">✓ Doğru cevap</span>':answered&&letter===chosen?'<span class="status-text">× Yanlış seçimin</span>':''}</span></button>`;
+      }).join('')}</div>
+      <div role="status" aria-live="polite">${answered?`<div class="explanations"><h3>Doğru cevap</h3><p>${q.key} · ${esc(q.choices['ABCD'.indexOf(q.key)])}</p></div>${btn('Yeniden çöz','prep-retry',week+'/'+q.number,'text-button')}`:''}</div>
+    </div></article>`;
+  }
   function sinavHazirligi(){
     if(catalogId()!=='ornek-hadis-metinleri'){main.innerHTML=emptyContent('', 'Sınav hazırlığı', 'Bu ders için henüz sınav hazırlığı eklenmedi.');return;}
+    const weeks=window.EXAM_PREPARATION_WEEKS||[], prep=prepState(), week=weeks.find(w=>w.week===prep.week)||weeks[0];
+    const all=prep.week===0, visibleWeeks=all?weeks:[week];
+    if(!week){main.innerHTML=heading('', 'Sınav hazırlığı')+'<p>Sorular yüklenemedi. Sayfayı yenileyip tekrar dene.</p>';return;}
     const base='./materials/ornek-hadis-metinleri/sinav-hazirligi/';
     const filename=encodeURIComponent('Örnek Hadis Metinleri Sınav Soruları');
     const pdf=base+filename+'.pdf', word=base+filename+'.docx';
     const viewer='./dersler/pdf.html?file='+encodeURIComponent(pdf)+'&back='+encodeURIComponent('#ders/ornek-hadis-metinleri/sinav-hazirligi');
-    main.innerHTML=heading('', 'Sınav hazırlığı')+`<section class="panel exam-preparation">
-      <p>Örnek Hadis Metinleri sınav sorularını çözebilir veya dosyaları açıp indirebilirsin.</p>
-      <div class="actions"><a class="button" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav sorularını çöz</a></div>
+    main.innerHTML=heading('', 'Sınav hazırlığı')+`<section class="panel prep-toolbar">
+      <div><label for="prep-week"><strong>Hafta seç</strong></label><select id="prep-week"><option value="0"${all?' selected':''}>Tüm sorular</option>${weeks.map(w=>`<option value="${w.week}"${w.week===week.week?' selected':''}>${w.week}. Hafta</option>`).join('')}</select></div>
+      <div class="prep-downloads"><a class="secondary" href="${viewer}">PDF aç</a><a class="secondary" href="${pdf}" download>PDF indir</a><a class="secondary" href="${word}" download>Word indir</a></div>
         <details class="exam-format">
           <summary>Sınav nasıl olacak? </summary>
           <div class="exam-format-content">
@@ -785,11 +804,12 @@
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
               <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
             </ul>
-            <p class="meta">Kadir Paksoy’un 13. dersteki sınav açıklaması</p>
           </div>
         </details>
-      <div class="actions"><a class="secondary" href="${viewer}">PDF aç</a><a class="secondary" href="${pdf}" download>PDF indir</a><a class="secondary" href="${word}" download>Word indir</a></div>
-    </section>`;
+    </section>
+    <div class="prep-heading"><h2>${all?'Tüm sorular':week.week+'. Hafta'}</h2><span>${visibleWeeks.reduce((n,w)=>n+w.questions.length,0)} soru</span></div>
+    <section class="prep-questions" aria-label="${all?'Tüm sorular':week.week+'. hafta soruları'}">${visibleWeeks.flatMap(w=>w.questions.map(q=>prepCard(q,w.week))).join('')}</section>
+    ${all?'':`<div class="prep-week-nav"><button class="secondary" data-action="prep-week" data-id="${week.week-1}"${week.week===1?' disabled':''}>Önceki hafta</button><button class="secondary" data-action="prep-week" data-id="${week.week+1}"${week.week===weeks.length?' disabled':''}>Sonraki hafta</button></div>`}`;
   }
   function finishNow(showResult=true){
     const wasFinished=run.finished;M.finish(run,state,lookup);
@@ -1092,6 +1112,12 @@
       if(!Number.isSafeInteger(minutes)||minutes<0||!Number.isSafeInteger(Date.now()+minutes*60000))return toast('Süreyi dakika olarak tam sayı gir.');
       start('exam',M.shuffle(pool).slice(0,count).map(q=>q.id),minutes);
     },
+    'prep-answer':(id)=>{const [weekNum,number,letter]=id.split('/'), prep=prepState(), week=(window.EXAM_PREPARATION_WEEKS||[]).find(w=>w.week===Number(weekNum)), q=week?.questions.find(item=>item.number===Number(number));
+      if(!q||!letter||!('ABCD'.includes(letter))||prep.answers[week.week+'-'+number])return;
+      prep.answers[week.week+'-'+number]=letter;save();const element=document.getElementById('prep-question-'+weekNum+'-'+number);if(element)element.outerHTML=prepCard(q,week.week);
+    },
+    'prep-retry':(id)=>{const [weekNum,number]=id.split('/'),prep=prepState(),week=(window.EXAM_PREPARATION_WEEKS||[]).find(w=>w.week===Number(weekNum)),q=week?.questions.find(item=>item.number===Number(number));if(!q)return;delete prep.answers[week.week+'-'+number];save();const element=document.getElementById('prep-question-'+weekNum+'-'+number);if(element)element.outerHTML=prepCard(q,week.week);document.querySelector('#prep-question-'+weekNum+'-'+number+' .option')?.focus();},
+    'prep-week':(id)=>{const week=Number(id);if(!Number.isInteger(week)||week<1||week>13)return;prepState().week=week;save();sinavHazirligi();main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});},
     theme:()=>{theme=theme==='dark'?'light':'dark';window.SiteTheme.set(theme);save(true);},
     clear:()=>confirm('Tüm çalışma kayıtlarını temizle?','Tüm derslerdeki cevapların, yer imlerin ve sonuç geçmişin bu oturumdan ve bu tarayıcıdan kaldırılacak.',()=>{
       courseProgress.clear();
@@ -1137,7 +1163,8 @@
   document.addEventListener('input',e=>readExamInput(e.target));
   document.addEventListener('change',e=>{
     const el=e.target;
-    if(el.id==='bank-status'){
+    if(el.id==='prep-week'){const week=Number(el.value);if(Number.isInteger(week)&&week>=0&&week<=13){prepState().week=week;save();sinavHazirligi();document.getElementById('prep-week')?.focus();}}
+    else if(el.id==='bank-status'){
       bankStatus=el.value;
       bankResults();
     }else if(el.name==='bank-source'){

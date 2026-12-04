@@ -1094,5 +1094,14 @@ test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel k
   }
   console.log('✓ Görsel kopyalama ve desteklenmeyen cihazda alternatifler doğrulandı');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+test('Sınav hazırlığında 104 soru ve seçilen görünüm kayıtla korunur',()=>{
+  const context={window:{}};vm.runInNewContext(fs.readFileSync('dist/exam-preparation-data.js','utf8'),context);
+  const weeks=context.window.EXAM_PREPARATION_WEEKS;
+  assert.equal(weeks.length,13);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),104);
+  for(const week of weeks)for(const q of week.questions){assert.equal(q.choices.length,4);assert.ok('ABCD'.includes(q.key));}
+  const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};
+  assert.ok(M.persist(storage,s,true));const saved=M.load(storage,D.version).state.examPreparation;
+  assert.equal(saved.week,0);assert.equal(saved.answers['1-1'],'A');assert.equal(saved.answers['13-8'],'B');
+});
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 

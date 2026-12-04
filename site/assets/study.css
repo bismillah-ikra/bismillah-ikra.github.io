@@ -212,3 +212,19 @@
 .option:has(.original-source-image){padding:8px;overflow:hidden;grid-template-columns:minmax(0,1fr)}
 .option-copy:has(.original-source-image)>span:first-child{display:block;width:100%}
 .question-stem:has(.original-source-image),.bank-item h3:has(.original-source-image){padding:0;overflow:hidden;border-radius:4px}
+
+.prep-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:16px; margin-bottom:28px; }
+.prep-toolbar label { display:block; margin-bottom:8px; }
+.prep-toolbar select { min-height:44px; min-width:150px; }
+.prep-downloads { display:flex; gap:8px; flex-wrap:wrap; margin-inline-start:auto; }
+.prep-downloads a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
+.prep-toolbar .exam-format { flex-basis:100%; }
+.prep-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 16px; }
+.prep-heading h2 { margin:0; }
+.prep-heading span { color:var(--muted); }
+.prep-questions { display:grid; gap:16px; }
+.prep-question .meta-line { padding-right:0; }
+.prep-question .prep-arabic { font-family:'Noto Naskh Arabic',serif; font-size:clamp(24px,3vw,32px); line-height:1.9; text-align:right; overflow-wrap:anywhere; }
+.prep-question .explanations { margin-top:16px; }
+.prep-week-nav { display:flex; justify-content:space-between; gap:12px; margin-top:24px; }
+@media(max-width:600px){.prep-toolbar { align-items:stretch; } .prep-toolbar>div:first-child, .prep-toolbar select { width:100%; } .prep-downloads { margin-inline-start:0; } .prep-week-nav button { flex:1; }}
