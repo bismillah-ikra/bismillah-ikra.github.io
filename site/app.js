@@ -798,7 +798,7 @@
         <details class="exam-format">
           <summary>Sınav nasıl olacak? </summary>
           <div class="exam-format-content">
-            <p><strong>Sınavda 20 kısa, dört şıklı soru olacak.</strong> Her sorunun tek doğru cevabı var.</p>
+            <p><strong>13. derste yapılan açıklamaya göre</strong> sınavda 20 kısa, dört şıklı soru olacak. Her sorunun tek doğru cevabı var.</p>
             <ul>
               <li><strong>Çeviri ağırlıklı.</strong> Birbirine yakın şıklar arasından Arapça ibarenin kelime dizilişine ve anlamına uygun Türkçeyi seçin. Hocanın verdiği örnekte <bdi lang="ar" dir="rtl">الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى</bdi> ifadesi “Üstteki el alttaki elden hayırlıdır” anlamına gelir.</li>
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
