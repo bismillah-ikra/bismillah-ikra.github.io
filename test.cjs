@@ -601,6 +601,11 @@ test('Yeni ders haftaları özgün cevaplarıyla arşivde ve çalışmada bulunu
     assert.equal((h.html().match(/class="bank-item"/g)||[]).length,20,id);
   }
 });
+test('Hadis 11. hafta çalışma dosyasında Testi çöz bağlantısı yok',()=>{
+  const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
+  const record=files.find(file=>file.course==='hadis'&&file.folder==='calisma-dosyalari'&&file.name.startsWith('11.'));
+  assert.ok(record?.url&&!record.testUrl);
+});
 test('Batıda İslam Araştırmaları 13. hafta testi yalnız çalışma sorularında yer alır',()=>{
   const h=harness(published,fakeStorage(),true),id='batida-islam-arastirmalari';
   const set=h.window.PAYLASIM_COURSE_DATA[id];
