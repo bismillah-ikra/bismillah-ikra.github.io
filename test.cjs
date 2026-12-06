@@ -1095,7 +1095,7 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
     assert.equal(exported.find(c=>c.id==='ornek-hadis-metinleri').sets[1].questions.length,27);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
-test('Din-Bilim sınava hazırlık ve ek sorular ayrı çalışır, eski kayıtlar açılır',()=>{
+test('Din-Bilim yalnız 250 soruyla kalır, diğerleri Ek Sorular bölümünde kayıtlarıyla açılır',()=>{
   const storage=fakeStorage(),legacyId=published.questions[0].id;
   const previous=M.empty(published.version);
   previous.bookmarks=[legacyId];
@@ -1110,13 +1110,33 @@ test('Din-Bilim sınava hazırlık ve ek sorular ayrı çalışır, eski kayıtl
   assert.match(h.html(),/Sınava Hazırlık/);
   assert.match(h.html(),/250 soru · 15 hafta/);
   assert.doesNotMatch(h.html(),/245-soru-bankasi/);
-  h.nav('extras');
+  assert.doesNotMatch(h.node('nav').innerHTML,/Ek sorular/);
+  assert.match(h.node('nav').innerHTML,/Tüm sorular<\/span><span class="nav-count">250</);
+  assert.equal(h.app.getState().records[legacyId],undefined);
+  assert.equal(h.app.getState().bookmarks.length,0);
+  h.nav('sorular');
+  assert.match(h.html(),/Din-Bilim İlişkisi<\/h2><span class="course-card-meta">250 soru</);
+  assert.ok(h.html().indexOf('Ek Dersler')<h.html().indexOf('#sorular/ek-sorular'));
+  h.nav('sorular/ek-sorular');
+  assert.match(h.html(),/<h1 class="course-list-heading">Ek Sorular<\/h1>/);
   assert.match(h.html(),/592 soru/);
-  assert.match(h.html(),/245-soru-bankasi/);
-  h.nav('lesson/eski-hafta-1');
-  assert.match(h.html(),new RegExp('question-'+legacyId));
+  h.nav('extras');
+  assert.match(h.html(),/ders\/din-bilim-iliskisi-4-sikli\/academy/);
+  const extraRoute='ders/din-bilim-iliskisi-4-sikli/';
+  h.nav(extraRoute+'academy');
+  assert.match(h.html(),/Önceki haftalık sorular/);
+  assert.match(h.html(),/Ek soru setleri/);
+  assert.match(h.html(),/245 Çalışma Sorusu-Gruba atılan/);
   assert.match(h.html(),/Ek sorulara dön/);
-  assert.ok(h.app.getState().records[legacyId].lastCorrect);
+  assert.match(h.node('nav').innerHTML,/Tüm sorular<\/span><span class="nav-count">592</);
+  assert.ok(h.app.getState().records['eski-'+legacyId].lastCorrect);
+  assert.deepEqual(Array.from(h.app.getState().bookmarks),['eski-'+legacyId]);
+  h.nav(extraRoute+'lesson/eski-hafta-1');
+  assert.match(h.html(),new RegExp('question-eski-'+legacyId));
+  const saved=JSON.parse(storage.getItem('muskam-progress:din-bilim-iliskisi-4-sikli'));
+  assert.ok(saved.records['eski-'+legacyId]);
+  assert.equal(JSON.parse(storage.getItem('muskam-progress')).records[legacyId],undefined);
+  h.nav('academy');
   h.nav('lesson/hafta-15');
   assert.equal((h.html().match(/class="bank-item"/g)||[]).length,3);
   h.nav('exam');
