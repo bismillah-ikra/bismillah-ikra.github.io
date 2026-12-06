@@ -328,9 +328,7 @@
     if(inPractice){
       const mainSet=datasets[navCourse],mainProgress=loadCourseProgress(navCourse);
       const wrongCount=wrongIds(mainSet,mainProgress).length;
-      const hasDinPreparation=navCourse===defaultCourse&&preparation;
       const courseNav=navItems.flatMap(item=>{
-        if(hasDinPreparation&&item[0]==='academy')return [['academy','book','Sınava Hazırlık']];
         if(inExtraQuestions()&&item[0]==='academy')return [['academy','book','Ek soru başlıkları']];
         if(navCourse==='ornek-hadis-metinleri'&&item[0]==='exam')return [item,['sinav-hazirligi','exam','Sınav hazırlığı']];
         return [item];
@@ -606,7 +604,7 @@
   function academy(){
     if(!D.topics.length){main.innerHTML=emptyContent('AKADEMİ','Henüz ders eklenmedi','Dersler eklendiğinde burada listelenecek.');return;}
     if(D.weekly){
-      const title=isExtraSet()?'Ek sorular':inPreparation()?'Sınava Hazırlık':'Haftalara göre sorular';
+      const title=isExtraSet()?'Ek sorular':'Haftalara göre sorular';
       const back=inExtraQuestions()?backLink('#sorular/ek-sorular','Ek sorulara dön'):isExtraSet()?backLink(practiceHref('academy',catalogId()),'Ana sorulara dön'):'';
       const groupLabel=D.topicLabel?'başlık':'hafta';
       main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
@@ -621,7 +619,7 @@
       const groupWord = activeCourse==='din-bilim-iliskisi-4-sikli' && ['50-calisma-sorusu-gruba-atilan','245-soru-bankasi'].includes(id)
         ? `<div class="actions"><a class="secondary" href="./soru-word/${esc(id)}.docx${document.querySelector('meta[name="site-release"]')?.content?'?v='+encodeURIComponent(document.querySelector('meta[name="site-release"]').content):''}" download="${esc(t.name)}.docx">Word olarak indir ↓</a></div>` : '';
       main.innerHTML=backLink(practiceHref('academy'),D.topicLabel?'Başlık listesine dön':'Hafta listesine dön')+
-        heading(isExtraSet()?['EK SORULAR',t.group].filter(Boolean).map(x=>esc(x.toLocaleUpperCase('tr-TR'))).join(' · '):inPreparation()?'SINAVA HAZIRLIK':'HAFTALIK SORU SETİ',esc(t.shortName||t.name),`${questions.length} soru`)+
+        heading(isExtraSet()?['EK SORULAR',t.group].filter(Boolean).map(x=>esc(x.toLocaleUpperCase('tr-TR'))).join(' · '):'HAFTALIK SORU SETİ',esc(t.shortName||t.name),`${questions.length} soru`)+
         groupWord+`<div class="actions week-study-action" id="week-study-action">${btn(weekSolveLabel(id),'topic-quick',id)}</div><div class="bank-list">${questions.map(q=>card(q)).join('')}</div><div class="actions" style="margin-top:24px">${btn('Bu testi PDF indir','pdf-topic',id,'secondary')}</div>`;
       return;
     }
@@ -712,7 +710,7 @@
   function bank(){
     if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
     const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions();
-    const label=inPreparation()?'Sınava Hazırlık':dinExtra?'Ek Sorular':'Tüm Sorular';
+    const label=dinExtra?'Ek Sorular':'Tüm Sorular';
     main.innerHTML=heading(courseTitle(),'Tüm sorular')+
       questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
         inPreparation()?'250 soru bir arada':'Tüm sorular bir arada',
@@ -854,7 +852,7 @@
       (run?.type==='exam'?(run.finished?`<div class="notice exam-resume">Denemen tamamlandı. ${btn('Deneme sonucunu gör','result','','secondary')}</div>`:`<div class="notice exam-resume"><strong>Devam eden denemen var.</strong> Süreli denemede sayaç işlemeye devam eder. ${btn('Denemeye devam et','resume','','secondary')}</div>`):'')+
       `<form class="panel exam-setup" id="exam-form">
         <h2>Denemeni oluştur</h2>
-        ${inPreparation()?'<p>Kaynak · Sınava Hazırlık soruları</p>':inExtraQuestions()?'':`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınav hazırlığı soruları</label>`:''}</fieldset>`}
+        ${inPreparation()||inExtraQuestions()?'':`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınav hazırlığı soruları</label>`:''}</fieldset>`}
         ${examSources.has('main')?(D.weekly?D.topicLabel?weekPicker('exam',examWeeks,'Tüm başlıkları dahil et',D.topics,'Başlık seç'):weekPicker('exam',examWeeks,'Tüm haftaları dahil et'):`<label class="form-field exam-field">${weekOrTopic}<select id="exam-topic">${topicOptions(examConfig.topic)}</select></label>`):''}
         ${examSources.has('extra')&&extraSetsByCourse.has(activeCourse)?weekPicker('exam-extra',examExtraTopics,'Tüm ek başlıkları dahil et',datasets[extraSetsByCourse.get(activeCourse)].topics,'Ek soru başlığı seç'):''}
         ${examSources.has('preparation')&&activeCourse==='ornek-hadis-metinleri'?weekPicker('exam-prep',examPrepWeeks,'Tüm hazırlık haftalarını dahil et',(window.EXAM_PREPARATION_WEEKS||[]).map(w=>({id:'prep:'+w.week,name:w.week+'. Hafta'})),'Hazırlık haftası seç'):''}

@@ -1120,7 +1120,8 @@ test('Din-Bilim yalnız 250 soruyla kalır, diğerleri Ek Sorular bölümünde k
   assert.equal(prep.topics.length,15);
   assert.ok(prep.questions.every(q=>q.options.length===4&&q.explanation.trim()));
   h.nav('academy');
-  assert.match(h.html(),/Sınava Hazırlık/);
+  assert.match(h.html(),/Haftalara göre sorular/);
+  assert.doesNotMatch(h.html()+h.node('nav').innerHTML,/Sınava Hazırlık/);
   assert.match(h.html(),/250 soru · 15 hafta/);
   assert.doesNotMatch(h.html(),/245-soru-bankasi/);
   assert.doesNotMatch(h.node('nav').innerHTML,/Ek sorular/);

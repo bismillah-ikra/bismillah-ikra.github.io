@@ -14,7 +14,7 @@ const data = global.PaylasimCatalog.courses.map(([id, name]) => {
   if (!main) throw Error(`${name} için soru verisi bulunamadı.`);
   const extraSets = Object.values(sets).filter(set => set.parentCourse === id);
   if (id === 'din-bilim-iliskisi') return { id, name, sets: [
-    { name: 'Sınava Hazırlık', topics: DIN_BILIM_PREPARATION.topics, questions: DIN_BILIM_PREPARATION.questions }
+    { name: 'Haftalara göre sorular', topics: DIN_BILIM_PREPARATION.topics, questions: DIN_BILIM_PREPARATION.questions }
   ], archive: [
     { name: 'Önceki haftalık sorular', topics: main.topics, questions: main.questions },
     ...extraSets.map(set => ({ name: 'Ek soru setleri', topics: set.topics, questions: set.questions }))
