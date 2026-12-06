@@ -15,11 +15,11 @@
     return lines;
   }
   async function render(prayer) {
-    if (document.fonts?.load) await document.fonts.load('64px "Noto Naskh Arabic"');
+    if (document.fonts?.load) await document.fonts.load('64px "Amiri Quran"');
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     canvas.width=1080;
     const width=canvas.width, middle=width/2, usable=860;
-    ctx.font='64px "Noto Naskh Arabic", serif';
+    ctx.font='64px "Amiri Quran", serif';
     const arabic=linesFor(ctx,prayer.arabic,usable);
     ctx.font='42px Georgia, serif';
     const meaning=linesFor(ctx,`“${prayer.meaning}”`,usable);
@@ -43,7 +43,7 @@
     ctx.strokeStyle='#b68a45';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(middle-145,ornamentY);ctx.lineTo(middle-22,ornamentY);ctx.moveTo(middle+22,ornamentY);ctx.lineTo(middle+145,ornamentY);ctx.stroke();
     ctx.save();ctx.translate(middle,ornamentY);ctx.rotate(Math.PI/4);ctx.strokeRect(-10,-10,20,20);ctx.restore();
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#172746';ctx.direction='rtl';ctx.font='64px "Noto Naskh Arabic", serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#172746';ctx.direction='rtl';ctx.font='64px "Amiri Quran", serif';
     let y=ornamentY+100;
     for(const line of arabic){ctx.fillText(line,middle,y);y+=110;}
     y+=28;ctx.strokeStyle='#c49b5b';ctx.beginPath();ctx.moveTo(middle-85,y);ctx.lineTo(middle+85,y);ctx.stroke();y+=85;
