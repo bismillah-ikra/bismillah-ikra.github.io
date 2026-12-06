@@ -558,7 +558,7 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,11);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,2198);
+  assert.equal(counts,2218);
   for(const id of ['din-bilim-iliskisi','batida-islam-arastirmalari','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,20,id);
     assert.ok(data[id].topics.some(topic=>topic.id==='hafta-14'),id);
@@ -582,7 +582,7 @@ test('Yeni ders haftaları özgün cevaplarıyla arşivde ve çalışmada bulunu
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
   const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
   const courses=[
-    ['batida-islam-arastirmalari',12],['din-bilim-iliskisi',12],
+    ['batida-islam-arastirmalari',12],['batida-islam-arastirmalari',13],['din-bilim-iliskisi',12],
     ['guncel-fikhi-problemler',12],['hadis',10],['kelam',11],
     ['klasik-ve-cagdas-islami-dini-akimlar',12],['ornek-hadis-metinleri',12],
     ['islam-ticaret-hukuku',12],['tefsir',11]
@@ -600,6 +600,19 @@ test('Yeni ders haftaları özgün cevaplarıyla arşivde ve çalışmada bulunu
     h.nav('ders/'+id+'/lesson/hafta-'+week);
     assert.equal((h.html().match(/class="bank-item"/g)||[]).length,20,id);
   }
+});
+test('Batıda İslam Araştırmaları 13. hafta testi yalnız çalışma sorularında yer alır',()=>{
+  const h=harness(published,fakeStorage(),true),id='batida-islam-arastirmalari';
+  const set=h.window.PAYLASIM_COURSE_DATA[id];
+  const before=set.topics.findIndex(topic=>topic.id==='hafta-12');
+  assert.equal(Array.from(set.topics.slice(before,before+3),topic=>topic.id).join(','),'hafta-12,hafta-13,hafta-14');
+  const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
+  const record=files.find(file=>file.course===id&&file.folder==='calisma-dosyalari'&&file.name.startsWith('13.'));
+  assert.ok(record?.url&&record.wordUrl&&!record.testUrl);
+  h.nav('ders/'+id+'/lesson/hafta-13');
+  h.app.actions['topic-quick']('hafta-13');h.flush();
+  assert.equal(h.app.getRun().ids.length,20);
+  assert.equal(h.app.getRun().ids[0],'S-13-01');
 });
 test('Tefsir 10. hafta soruları listelenir ve cevaplanır',()=>{
   const h=harness(published,fakeStorage(),true),set=h.window.PAYLASIM_COURSE_DATA.tefsir;
