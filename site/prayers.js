@@ -125,11 +125,6 @@ window.PAYLASIM_PRAYERS = [
     "source": "Bakara suresi, 127. ayet"
   },
   {
-    "arabic": "اللَّهُمَّ اسْقِنَا غَيْثًا مُغِيثًا مَرِيئًا مَرِيعًا نَافِعًا غَيْرَ ضَارٍّ عَاجِلًا غَيْرَ آجِلٍ",
-    "meaning": "Allah’ım! Bize imdada yetişen, bereketli, faydalı ve zararsız bir yağmur ihsan et; onu geciktirmeden ver.",
-    "source": "Ebû Dâvûd, 1169"
-  },
-  {
     "arabic": "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ",
     "meaning": "Rabbim! Beni ve soyumdan gelecekleri namazı devamlı kılanlardan eyle. Rabbimiz! Duamı kabul buyur.",
     "source": "İbrâhîm suresi, 40. ayet"
@@ -263,11 +258,6 @@ window.PAYLASIM_PRAYERS = [
     "arabic": "رَبِّ اغْفِرْ لِي وَلِأَخِي وَأَدْخِلْنَا فِي رَحْمَتِكَ ۖ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
     "meaning": "Rabbim! Beni ve kardeşimi bağışla, bizi rahmetine dâhil et. Sen merhametlilerin en merhametlisisin.",
     "source": "A‘râf suresi, 151. ayet"
-  },
-  {
-    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا فِيهَا وَخَيْرَ مَا أُرْسِلَتْ بِهِ وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا وَشَرِّ مَا أُرْسِلَتْ بِهِ",
-    "meaning": "Allah’ım! Bu rüzgârın, onun içindekilerin ve onunla gönderilenlerin hayrını senden isterim. Onun, içindekilerin ve onunla gönderilenlerin şerrinden sana sığınırım.",
-    "source": "Müslim, 899b (rüzgâr estiğinde)"
   },
   {
     "arabic": "عَلَى اللَّهِ تَوَكَّلْنَا رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلْقَوْمِ الظَّالِمِينَ",
@@ -473,11 +463,6 @@ window.PAYLASIM_PRAYERS = [
     "arabic": "رَبِّ ابْنِ لِي عِنْدَكَ بَيْتًا فِي الْجَنَّةِ",
     "meaning": "Rabbim! Bana katında, cennette bir ev yap.",
     "source": "Tahrîm suresi, 11. ayet"
-  },
-  {
-    "arabic": "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا",
-    "meaning": "Allah’ım! Yağmuru üzerimize değil, çevremize yağdır.",
-    "source": "Buhârî, 1014’ten (şiddetli yağmurda)"
   },
   {
     "arabic": "أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",

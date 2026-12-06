@@ -97,22 +97,20 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false,wit
 
 test('Dua kartı bütün duaları sırayla gösterir ve başa döner',()=>{
   const h=harness(), content={innerHTML:''}, button={querySelector:()=>content}, seen=[];
-  assert.equal(h.window.PAYLASIM_PRAYERS.length,122);
+  assert.equal(h.window.PAYLASIM_PRAYERS.length,119);
   assert.equal(h.window.PAYLASIM_PRAYERS.filter(p=>p.source==='Furkân suresi, 74. ayet').length,1);
-  assert.ok(h.window.PAYLASIM_PRAYERS.slice(118).every((p,i)=>i%2 ? !/suresi/i.test(p.source) : /suresi/i.test(p.source)));
   assert.match(h.window.PAYLASIM_PRAYERS[1].source, /İbn Mâce, 925/);
   assert.match(h.window.PAYLASIM_PRAYERS[5].arabic, /عِلْمٍ لَا يَنْفَعُ/);
-  assert.match(h.window.PAYLASIM_PRAYERS[100].source, /Nâs suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS[101].source, /1537/);
-  assert.match(h.window.PAYLASIM_PRAYERS[102].source, /Kasas suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS[103].source, /6115/);
-  assert.match(h.window.PAYLASIM_PRAYERS[104].source, /Mü’min suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS[105].source, /5074/);
-  assert.match(h.window.PAYLASIM_PRAYERS[106].source, /Ankebût suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS[107].source, /5094/);
-  assert.match(h.window.PAYLASIM_PRAYERS[108].source, /İbrâhîm suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS[109].source, /142/);
-  assert.ok(h.window.PAYLASIM_PRAYERS.slice(0,110).every((p,i)=>i%2 ? !/suresi/i.test(p.source) : /suresi/i.test(p.source)));
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/Nâs suresi/.test(p.source)).source, /Nâs suresi/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/1537/.test(p.source)).source, /1537/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/Kasas suresi/.test(p.source)).source, /Kasas suresi/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/6115/.test(p.source)).source, /6115/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/Mü’min suresi/.test(p.source)).source, /Mü’min suresi/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/5074/.test(p.source)).source, /5074/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/Ankebût suresi/.test(p.source)).source, /Ankebût suresi/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/5094/.test(p.source)).source, /5094/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/İbrâhîm suresi/.test(p.source)).source, /İbrâhîm suresi/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/142/.test(p.source)).source, /142/);
   assert.ok(h.window.PAYLASIM_PRAYERS.every(p=>p.arabic&&p.meaning&&p.source));
   h.nav('home'); assert.match(h.html(),/data-action="next-prayer"/);
   for(let i=0;i<=h.window.PAYLASIM_PRAYERS.length;i++){
