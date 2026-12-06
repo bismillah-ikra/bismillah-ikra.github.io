@@ -848,6 +848,25 @@ test('Kayıt seçilmemiş eski sekme diğer sekmenin iznini ve ilerlemesini silm
   assert.doesNotMatch(reopened.html(),/class="device-save"/);
   assert.ok(reopened.app.getState().bookmarks.includes(published.questions[0].id));
 });
+test('İki sekmede verilen cevaplar birbirinin üzerine yazılmaz',()=>{
+  const storage=fakeStorage(),first=harness(published,storage,true),second=harness(published,storage,true);
+  const [q1,q2,q3]=published.questions,item={innerHTML:'',querySelector:()=>({focus(){}})};
+  const answer=(tab,q)=>{tab.nav('lesson/'+q.topic);tab.app.actions['answer-card'](q.id+'/0',{closest:()=>item});};
+  first.nav('academy');
+  first.events.change({target:{id:'remember',checked:true}});
+  answer(first,q1);
+  // Kaydı açan sekmenin bildirimi eski sekmeye ulaşır; eski sekme de kaydetmeye başlar.
+  second.winEvents.storage({key:'muskam-consent',newValue:'yes'});
+  assert.equal(second.app.getConsent(),true);
+  answer(second,q2);
+  // Bildirim kaçırılsa bile kaydetmeden önce diğer sekmenin cevapları birleştirilir.
+  answer(first,q3);
+  const saved=JSON.parse(storage.getItem('muskam-progress')).records;
+  assert.deepEqual([q1,q2,q3].map(q=>Object.hasOwn(saved,q.id)),[true,true,true]);
+  const reopened=harness(published,storage,true);
+  reopened.nav('academy');
+  assert.deepEqual([q1,q2,q3].map(q=>Object.hasOwn(reopened.app.getState().records,q.id)),[true,true,true]);
+});
 test('Diğer sekmede kayıt kapatıldığında açık sekme kayıtları yeniden oluşturmaz',()=>{
   const storage=fakeStorage(),first=harness(published,storage,true);
   first.nav('academy');

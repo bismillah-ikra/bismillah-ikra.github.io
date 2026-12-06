@@ -107,12 +107,55 @@
   loadQuestions();
   run=restoreRun(state.activeRun);
   const progressKey=id=>id===defaultCourse?'muskam-progress':'muskam-progress:'+id;
+  // Each tab keeps its own copy of the progress. knownRaw holds the stored text this tab last read or wrote,
+  // so a save from another tab (or an older tab woken up on a phone) is merged instead of overwritten.
+  const knownRaw=new Map();
+  const readRaw=key=>{try{return storage.getItem(key);}catch{return null;}};
+  if(consent)knownRaw.set(progressKey(defaultCourse),readRaw(progressKey(defaultCourse)));
   function loadCourseProgress(id){
     if(!courseProgress.has(id)){
       const progress=consent?M.load(storage,datasets[id].version,progressKey(id)).state:M.empty(datasets[id].version);
+      if(consent)knownRaw.set(progressKey(id),readRaw(progressKey(id)));
       courseProgress.set(id,progress);
     }
     return courseProgress.get(id);
+  }
+  function mergeProgress(stored,local,keepLocal){
+    for(const [id,record] of Object.entries(local.records||{})){
+      const other=stored.records[id];
+      if(!other||(record?.lastAt||0)>(other?.lastAt||0))stored.records[id]=record;
+    }
+    if(keepLocal){
+      stored.bookmarks=[...new Set([...stored.bookmarks,...(local.bookmarks||[])])];
+      if((local.history?.length||0)>(stored.history?.length||0))stored.history=local.history;
+      if(Object.hasOwn(local,'activeRun'))stored.activeRun=local.activeRun;
+      if(local.studyPosition)stored.studyPosition=local.studyPosition;
+      if(local.examPreparation)stored.examPreparation={...stored.examPreparation,...local.examPreparation,
+        answers:{...stored.examPreparation?.answers,...local.examPreparation.answers}};
+    }
+    stored.theme=local.theme||stored.theme;
+    return stored;
+  }
+  function syncCourse(id,keepLocal=false){
+    const key=progressKey(id),local=courseProgress.get(id),raw=readRaw(key);
+    if(!local||raw===null||raw===knownRaw.get(key))return false;
+    const merged=mergeProgress(M.load(storage,datasets[id].version,key).state,local,keepLocal);
+    knownRaw.set(key,raw);
+    courseProgress.set(id,merged);
+    if(id===activeCourse){state=merged;if(!keepLocal)run=restoreRun(state.activeRun);}
+    else if(!keepLocal)courseRuns.delete(id);
+    return true;
+  }
+  function syncFromOtherTabs(key=null){
+    let changed=false;
+    const enabled=!consent&&readRaw('muskam-consent')==='yes';
+    if(enabled)consent=true;
+    if(!consent)return;
+    for(const id of [...courseProgress.keys()])if(!key||key===progressKey(id))changed=syncCourse(id)||changed;
+    if(enabled)save(true);
+    if(!changed&&!enabled)return;
+    refreshChrome();
+    if(!document.getElementById('confirm-dialog')?.open&&!coursePicker?.open)render(false);
   }
   function activateCourse(id){
     if(id===activeCourse)return;
@@ -148,10 +191,13 @@
     const ids=allCourses?(consent?[...courseProgress.keys()]:Object.keys(datasets)):[activeCourse];
     let saved=true;
     for(const id of ids){
+      if(consent)syncCourse(id,true);
       const progress=courseProgress.get(id);
       if(progress)progress.theme=theme;
       if(!M.persist(storage,progress,consent,progressKey(id)))saved=false;
+      else if(consent&&progress)knownRaw.set(progressKey(id),JSON.stringify(progress));
     }
+    if(!consent)knownRaw.clear();
     if(!saved)toast('Yeni değişiklik kaydedilemedi. Önceki kayıtlar korunuyor; tarayıcıda yeterli alan olduğundan emin ol.');
     refreshChrome();
     return saved;
@@ -302,7 +348,7 @@
     });
     main.innerHTML=heading(courseTitle(false),'Ek sorular',`${legacyQuestions.length+extra.questions.length} soru`)+
       questionDownloads('din-bilim-iliskisi-ek-sorular','Din-Bilim İlişkisi - Ek Sorular','Ek soruları indir','Önceki haftalık sorular ve ek soru setleri.')+
-      `<h2>Önceki haftalık sorular</h2><div class="week-grid">${archived.join('')}</div><h2>Ek soru setleri</h2><div class="week-grid">${cards.join('')}</div>`;
+      `<h2 class="week-sets-title">Önceki haftalık sorular</h2><div class="week-grid">${archived.join('')}</div><h2 class="week-sets-title">Ek soru setleri</h2><div class="week-grid">${cards.join('')}</div>`;
   }
   function weekCards(){
     const cards=D.topics.map(t=>{
@@ -1277,11 +1323,15 @@
     if(event.key===window.SiteTheme.key){theme=window.SiteTheme.get();refreshChrome();}
     if(event.key==='muskam-consent'&&event.newValue!=='yes'&&consent){
       consent=false;
+      knownRaw.clear();
       refreshChrome();
       if(route==='academy')academy();
       else if(route==='settings')settings();
-    }
+    }else if(event.key==='muskam-consent'&&event.newValue==='yes'&&!consent)syncFromOtherTabs();
+    else if(event.key?.startsWith('muskam-progress')&&consent)syncFromOtherTabs(event.key);
   });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFromOtherTabs();});
+  window.addEventListener('pageshow',event=>{if(event.persisted)syncFromOtherTabs();});
   window.matchMedia?.('(min-width: 801px)').addEventListener?.('change',()=>{if(['run','review'].includes(route.split('/')[0])&&run)runView(route==='review');});
   window.addEventListener('hashchange',()=>render());
   window.addEventListener('pagehide',()=>{if(run&&!run.finished&&route==='run'&&!document.hidden)M.tick(run);save();});
