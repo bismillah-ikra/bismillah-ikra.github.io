@@ -28,35 +28,21 @@
   let files = [];
   let fileListState = 'loading';
 
+  const weekNumber = name => { const match = /^(\d+)\./.exec(name); return match ? Number(match[1]) : -1; };
   function forFolder(course, folder) {
     return files.filter(file => file.course === course && file.folder === folder)
-      .sort((left, right) => fileNameOrder.compare(left.name, right.name));
+      .sort((left, right) => weekNumber(right.name) - weekNumber(left.name) || fileNameOrder.compare(left.name, right.name));
   }
 
-  function archiveNav({ course, folder, extras = false }) {
-    const trail = [['#dersler', 'Ders Dosyaları']];
+  function archiveNav({ course, extras = false }) {
     const extraCourse = extraCourseIds.has(course);
-    if (extras || extraCourse) trail.push([extrasUrl, 'Ek Dersler']);
-    if (course) trail.push([courseUrl(course), courseById.get(course)]);
-    if (folder) trail.push([courseUrl(course, folder), folders[folder].title]);
-
-    const parent = trail.at(-2)[0];
-    const backLabel = folder ? 'Ders sayfasına dön'
-      : extraCourse ? 'Ek derslere dön'
-      : 'Ders listesine dön';
-    const steps = trail.map(([url, name], index) => {
-      const step = index === trail.length - 1
-        ? `<span aria-current="page">${esc(name)}</span>`
-        : `<a href="${url}">${esc(name)}</a>`;
-      return `<li>${index ? icon('chevron') : ''}${step}</li>`;
-    }).join('');
+    const parent = course && extraCourse ? extrasUrl : '#dersler';
+    const backLabel = course && extraCourse ? 'Ek derslere dön' : 'Ders listesine dön';
     return `<div class="archive-nav">
       <a class="back-link" href="${parent}"><span class="back-link-icon">${icon('back')}</span>${backLabel}</a>
-      <nav class="archive-trail" aria-label="Arşivdeki konum"><ol>${steps}</ol></nav>
     </div>`;
   }
 
-  function arrow() { return `<span class="arrow">${icon('arrow')}</span>`; }
 
   function courseCard([id, name]) {
     return `
@@ -84,22 +70,6 @@
       <section class="course-grid" aria-label="Ek ders listesi">${cards}</section>`;
   }
 
-  function showCourse(course) {
-    const cards = availableFolders(course).map(([key, folder], index) => `
-      <a class="card folder-card" href="${courseUrl(course, key)}">
-        <div class="card-top"><span class="card-icon ${index ? 'tone-sand' : ''}">${icon(folder.icon)}</span>${arrow()}</div>
-        <div><h3>${folder.title}</h3><p class="meta">${folder.description}</p></div>
-        ${fileListState === 'ready' ? `<span class="meta">${forFolder(course, key).length} PDF</span>` : ''}
-      </a>`).join('');
-    main.innerHTML = archiveNav({ course }) + `
-      <div class="page-head">
-        <h1>${esc(courseById.get(course))}</h1>
-        <p class="meta">PDF’leri görüntülemek için bir bölüm seç.</p>
-        <a class="button practice-link" href="#sorular/${esc(course)}">Haftalık çalışma soruları</a>
-      </div>
-      <section class="grid folder-grid" aria-label="Dersin dosya bölümleri">${cards}</section>`;
-  }
-
   function downloadActions(record) {
     const fileName = esc(record.name);
     const pdf = `<a class="file-action" href="${esc(record.url)}?v=${encodeURIComponent(record.version)}" download="${fileName}" aria-label="${fileName} PDF dosyasını indir">${icon('download')}PDF indir</a>`;
@@ -117,7 +87,7 @@
   function showFolder(course, folder) {
     const records = forFolder(course, folder);
     const switches = availableFolders(course).map(([key, value]) =>
-      `<a href="${courseUrl(course, key)}"${key === folder ? ' aria-current="page"' : ''}>${icon(value.icon)}${value.title}</a>`).join('');
+      `<a href="${courseUrl(course, key)}"${key === folder ? ' aria-current="page"' : ''}>${icon(value.icon)}<span>${value.title}${fileListState === 'ready' ? ` <span class="switcher-count">· ${forFolder(course, key).length}</span>` : ''}</span></a>`).join('');
     const rows = records.map(record => `
       <div class="file" role="listitem">
         <span class="file-icon">PDF</span>
@@ -142,11 +112,8 @@
     }
     const previousExamFormat = main.querySelector('.exam-format');
     const examFormatHadFocus = previousExamFormat?.contains(document.activeElement);
-    main.innerHTML = archiveNav({ course, folder }) + `
-      <div class="page-head"><div class="eyebrow">${esc(courseById.get(course))}</div>
-        <h1>${folders[folder].title}</h1>
-        <p class="meta">${folders[folder].description}</p>
-      </div>
+    main.innerHTML = archiveNav({ course }) + `
+      <div class="page-head"><h1>${esc(courseById.get(course))}</h1></div>
       <nav class="switcher" aria-label="Dosya bölümleri">${switches}</nav>
       ${course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi' ? `
         <details class="exam-format"${previousExamFormat?.open ? ' open' : ''}>
@@ -161,8 +128,9 @@
           </div>
         </details>
         <div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav hazırlığı sorularını çöz</a></div>` : ''}
-      <div class="section-line"><h2>Dosyalar</h2>${fileListState === 'ready' ? `<span class="meta">${records.length} PDF</span>` : ''}</div>
-      ${fileList}`;
+      <h2 class="sr-only">${folders[folder].title}</h2>
+      ${fileList}
+      <a class="archive-practice-link" href="#sorular/${esc(course)}">Bu dersin haftalık soruları ${icon('arrow')}</a>`;
     if (examFormatHadFocus) main.querySelector('.exam-format > summary')?.focus({ preventScroll: true });
   }
 
@@ -175,7 +143,7 @@
     if (inExtras && !extraCourseIds.has(course)) showExtraCourses();
     else if (!courseById.has(course)) showCourses();
     else if (Object.hasOwn(folders, folder) && (!folders[folder].course || folders[folder].course === course)) showFolder(course, folder);
-    else showCourse(course);
+    else showFolder(course, availableFolders(course)[0][0]);
   }
 
   async function loadFiles() {

@@ -71,16 +71,25 @@
   }
   .sidebar .course-label {
     grid-column: 1 / -1;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    min-height: 56px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
     box-shadow: none;
     color: var(--ink);
   }
-  .course-label-copy strong { color: var(--ink); font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
-  .course-label-copy small { color: var(--muted); }
+  .sidebar .course-label:hover { filter: none; border-color: var(--accent); }
+  .course-label-copy { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .course-label-copy strong { color: var(--ink); font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+  .course-label-copy small {
+    display: inline-flex; flex: none; align-items: center; gap: 6px;
+    min-height: 44px; margin: 0; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center;
+  }
+  .course-label-copy small::before { content: "\21C4"; font-size: 15px; }
   .course-label svg { color: var(--accent); background: var(--paper); border-color: var(--line); }
   .course-menu-toggle, .course-filter-toggle {
     display: flex;
@@ -132,6 +141,10 @@
   .question-downloads p { display: none; }
   .question-download-actions a { flex: 1; padding-inline: 10px; }
   .bank-item { padding: 14px; }
+  .bank-item .icon-button { min-width: 44px; min-height: 44px; }
+  .bank-item .meta-line :is(.badge, .number, .tag), .question-top :is(.badge, .tag) { font-size: 12px; }
+  footer { font-size: 12px; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .question-panel { padding: 18px 14px; }
   .question-bottom { flex-wrap: wrap; }
   .question-bottom .actions { flex-wrap: wrap; }
@@ -168,7 +181,8 @@
 :root[data-theme=dark] .review-toggle { color: #e8c6ff; border-color: #9e75bb; background: #3d2c51; }
 @media (max-width: 800px) { .palette { max-height: 280px; } }
 
-.palette-result-mark { position: absolute; bottom: 2px; right: 3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 1; }
+.palette-result-mark { position: absolute; bottom: 2px; right: 2px; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; font-size: 10px; font-weight: 800; line-height: 1; }
+.palette button:has(.palette-result-mark) { padding-right: 11px; }
 .palette-result-mark.correct { background: #b8eccb; color: #174f2d; }
 .palette-result-mark.wrong { background: #ffd1d1; color: #852c30; }
 
@@ -198,6 +212,8 @@
   .question-layout > section { order: 1; width: 100%; }
   .palette-toggle { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 5px 2px; color: var(--ink); background: transparent; border: 0; font-size: 15px; }
   .palette-toggle small { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .palette-toggle .palette-chevron { width: 18px; height: 18px; color: var(--muted); transition: transform .15s; }
+  .palette-toggle[aria-expanded="true"] .palette-chevron { transform: rotate(180deg); }
   .palette-details[data-open="false"] { display: none; }
   .palette-desktop-heading { display: none; }
   .palette-filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin: 4px 0 9px; }
@@ -230,3 +246,56 @@
 @media(max-width:600px){.prep-toolbar { align-items:stretch; } .prep-toolbar>div:first-child, .prep-toolbar select { width:100%; } .prep-downloads { margin-inline-start:0; } .prep-week-nav button { flex:1; }}
 
 .prep-exam-stem { display:block; font:400 36px/1.9 'Noto Naskh Arabic',serif; text-align:right; overflow-wrap:anywhere; }
+
+/* Haftalar sayfası: ince kayıt şeridi, sade hafta kartları ve ayrı soru setleri. */
+.study-controls .device-save { flex-basis: 260px; max-width: 440px; padding: 10px 14px; border-style: dashed; border-bottom-width: 1px; background: var(--accent-soft); box-shadow: none; }
+.week-card.is-done { border-color: var(--success); }
+.week-card.is-done .week-card-count { color: var(--success); font-weight: 600; }
+.week-card.is-done .progress span { background: var(--success); }
+.week-sets-title { margin: 26px 0 12px; font-size: 18px; }
+@media (max-width: 560px) {
+  .week-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .week-card { gap: 4px; padding: 10px; }
+  .week-card-title strong { font-size: 15px; }
+  .week-card-title svg { display: none; }
+  .week-card-count { font-size: 13px; }
+  .week-card-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .week-sets { grid-template-columns: 1fr; }
+  .week-sets .week-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 12px; }
+  .week-sets .progress { grid-column: 1 / -1; }
+  .week-sets-title { margin: 20px 0 10px; font-size: 17px; }
+}
+
+/* Soru çözme: tek satırlık üst çubuk. Telefonda soru listesi ve çalışma menüsü buradan açılır. */
+.run-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.run-bar-info { flex: 1; min-width: 0; }
+.run-bar-info strong { display: block; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.run-bar-info small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.run-bar-actions { display: none; gap: 6px; flex: none; }
+.run-bar-button {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--paper); color: var(--ink);
+  font-size: 14px; font-weight: 700;
+}
+.run-bar-button svg { width: 16px; height: 16px; transition: transform .15s; }
+.run-bar-button[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.run-bar-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.run-bar-menu { background: #253b62; border-color: #253b62; color: #fff; }
+.run-bar-menu[aria-expanded="true"] { background: #304c79; border-color: #304c79; }
+:root[data-theme="dark"] .run-bar-menu { border-color: #758bb0; }
+.run-progress { margin-bottom: 22px; }
+@media (max-width: 800px) {
+  .run-bar { padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .run-bar-actions { display: flex; }
+  .run-progress { margin: 0 2px 12px; }
+  :root:is([data-page="run"], [data-page="review"]) .sidebar :is(.course-label, .course-menu-toggle) { display: none; }
+  :root:is([data-page="run"], [data-page="review"]) .sidebar:has(.course-menu-toggle[aria-expanded="false"]) { padding-block: 0; }
+  .question-layout > .palette-panel:has(.palette-details[data-open="false"]) { display: none; }
+}
+@media (max-width: 360px) {
+  .run-bar { flex-wrap: wrap; }
+  .run-bar-actions { width: 100%; }
+  .run-bar-button { flex: 1; justify-content: center; }
+}

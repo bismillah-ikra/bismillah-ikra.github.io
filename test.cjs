@@ -448,7 +448,7 @@ test('Kalan hafta sorularında soru numaraları listeyle aynı kalır',()=>{
   assert.equal(h.app.getRun().ids[0],qs[1].id);
   assert.match(h.html(),new RegExp('>'+qs[1].number+'\\. soru</span>'));
   assert.match(h.html(),new RegExp('aria-label="'+qs[1].number+'\\. soru, boş"'));
-  assert.match(h.html(),/Çalışmadaki sıra · 1 \/ 13/);
+  assert.match(h.html(),/1\. Hafta · 1 \/ 13/);
   assert.match(h.html(),/<h3>Sorular<\/h3>/);
   h.nav('lesson/hafta-1');
   assert.match(h.html(),new RegExp(qs[1].number+'\\. sorudan devam et'));

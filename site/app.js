@@ -211,7 +211,8 @@
     menuOpen=open;
     if(open)setBankFilters(false);
     menuToggle.setAttribute('aria-expanded',String(open));
-    if(restoreFocus)menuToggle.focus();
+    for(const button of document.querySelectorAll?.('[data-action="run-menu"]')||[])button.setAttribute('aria-expanded',String(open));
+    if(restoreFocus)(menuToggle.getClientRects().length?menuToggle:document.querySelector('[data-action="run-menu"]')||menuToggle).focus();
   }
   const practicePages = new Set(['quick','academy','lesson','bank','extras','exam','sinav-hazirligi','wrong','saved','analysis','settings','about','run','result','review','inspect','history']);
   function refreshChrome(){
@@ -280,14 +281,16 @@
     const questions=inPreparation()&&id.startsWith('eski-')?legacyQuestions:D.questions;
     return questions.filter(q=>q.topic===id);
   }
+  function weekCard(name,href,solved,total){
+    const percent=total?solved/total*100:0;
+    return `<a class="week-card${total&&solved===total?' is-done':''}" href="${href}">
+        <span class="week-card-title"><strong>${esc(name)}</strong>${icon('arrow')}</span>
+        <span class="week-card-count">${solved}/${total}<span class="week-card-word"> çözüldü</span></span>
+        <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
+      </a>`;
+  }
   function weeklyCard(topic,questions,progress,course=activeCourse){
-    const solved=questions.filter(q=>progress.records[q.id]).length;
-    const percent=questions.length?solved/questions.length*100:0;
-    return `<a class="week-card" href="${practiceHref('lesson/'+topic.id,course)}">
-      <span class="week-card-title"><strong>${esc(topic.name)}</strong>${icon('arrow')}</span>
-      <span class="week-card-count">${solved}/${questions.length} çözüldü</span>
-      <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
-    </a>`;
+    return weekCard(topic.name,practiceHref('lesson/'+topic.id,course),questions.filter(q=>progress.records[q.id]).length,questions.length);
   }
   function dinBilimExtras(){
     const extraId=extraSetsByCourse.get(activeCourse),extra=datasets[extraId];
@@ -304,44 +307,20 @@
   function weekCards(){
     const cards=D.topics.map(t=>{
       const questions=D.questions.filter(q=>q.topic===t.id);
-      const solved=questions.filter(q=>state.records[q.id]).length;
-      const percent=questions.length?solved/questions.length*100:0;
-      return `<a class="week-card" href="${practiceHref('lesson/'+t.id)}">
-        <span class="week-card-title"><strong>${esc(t.name)}</strong>${icon('arrow')}</span>
-        <span class="week-card-count">${solved}/${questions.length} çözüldü</span>
-        <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
-      </a>`;
+      return weekCard(t.name,practiceHref('lesson/'+t.id),questions.filter(q=>state.records[q.id]).length,questions.length);
     });
-    const extraId=extraSetsByCourse.get(activeCourse), extra=datasets[extraId];
+    const extraId=extraSetsByCourse.get(activeCourse), extra=datasets[extraId], sets=[];
     if(!inPreparation()&&!isExtraSet()&&activeCourse===defaultCourse&&extra){
-      const topic=extra.topics.find(t=>t.id==='50-calisma-sorusu-gruba-atilan');
-      if(topic){
+      const progress=loadCourseProgress(extraId);
+      for(const id of ['50-calisma-sorusu-gruba-atilan','245-soru-bankasi']){
+        const topic=extra.topics.find(t=>t.id===id);
+        if(!topic)continue;
         const questions=extra.questions.filter(q=>q.topic===topic.id);
-        const progress=loadCourseProgress(extraId);
-        const solved=questions.filter(q=>progress.records[q.id]).length;
-        const percent=questions.length?solved/questions.length*100:0;
-        cards.push(`<a class="week-card" href="${practiceHref('lesson/'+topic.id,extraId)}">
-          <span class="week-card-title"><strong>${esc(topic.name)}</strong>${icon('arrow')}</span>
-          <span class="week-card-count">${solved}/${questions.length} çözüldü</span>
-          <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
-        </a>`);
+        sets.push(weekCard(topic.name,practiceHref('lesson/'+topic.id,extraId),questions.filter(q=>progress.records[q.id]).length,questions.length));
       }
     }
-    if(!inPreparation()&&!isExtraSet()&&activeCourse===defaultCourse&&extra){
-      const topic=extra.topics.find(t=>t.id==='245-soru-bankasi');
-      if(topic){
-        const questions=extra.questions.filter(q=>q.topic===topic.id);
-        const progress=loadCourseProgress(extraId);
-        const solved=questions.filter(q=>progress.records[q.id]).length;
-        const percent=questions.length?solved/questions.length*100:0;
-        cards.push(`<a class="week-card" href="${practiceHref('lesson/'+topic.id,extraId)}">
-          <span class="week-card-title"><strong>${esc(topic.name)}</strong>${icon('arrow')}</span>
-          <span class="week-card-count">${solved}/${questions.length} çözüldü</span>
-          <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
-        </a>`);
-      }
-    }
-    return `<div class="week-grid">${cards.join('')}</div>`;
+    return `<div class="week-grid">${cards.join('')}</div>`+
+      (sets.length?`<h2 class="week-sets-title">Gruba atılan soru setleri</h2><div class="week-grid week-sets">${sets.join('')}</div>`:'');
   }
   function runContinuation(){
     if(!run||run.finished)return null;
@@ -516,7 +495,7 @@
       :'Kaldığın yerden devam et';
     return `<div class="study-controls">
       ${!consent?`<label class="device-save" for="remember">
-        <span><strong>${rememberLabel}</strong><small id="remember-location">Cevapların ve devam eden çalışmaların bu cihazın tarayıcısında saklanır. Sayfayı kapatıp açtığında kaldığın yerden devam edebilirsin. Gizlilik ve tercihlerden kapatabilirsin.</small></span>
+        <span><strong>${rememberLabel}</strong><small class="sr-only" id="remember-location">Cevapların ve devam eden çalışmaların bu cihazın tarayıcısında saklanır. Sayfayı kapatıp açtığında kaldığın yerden devam edebilirsin. Gizlilik ve tercihlerden kapatabilirsin.</small></span>
         <input class="toggle" id="remember" type="checkbox" aria-label="${rememberLabel}" aria-describedby="remember-location"${consent?' checked':''}>
       </label>`:''}
       ${canResume?btn(`${resumeLabel} ${icon('arrow')}`,'resume'):''}
@@ -671,8 +650,8 @@
     if(run&&!run.finished&&!replaceSameWeek)return confirm('Yeni çalışma başlatılsın mı?', 'Devam eden çalışma kapanır; kaydedilmiş cevapların ve diğer sonuçların korunur.',begin);
     begin();
   }
-  function explanation(q,inline=false){
-    if(q.explanation)return `<section class="explanations"><h3>Cevap açıklaması</h3><p>${rich(q.explanation)}</p>${inline?'':`<div class="actions">${backLink(practiceHref('lesson/'+q.topic),D.topicLabel?'Başlığın sorularına dön':D.weekly?'Haftanın sorularına dön':'Konuya dön')}</div>`}</section>`;
+  function explanation(q,inline=false,noBack=false){
+    if(q.explanation)return `<section class="explanations"><h3>Cevap açıklaması</h3><p>${rich(q.explanation)}</p>${inline||noBack?'':`<div class="actions">${backLink(practiceHref('lesson/'+q.topic),D.topicLabel?'Başlığın sorularına dön':D.weekly?'Haftanın sorularına dön':'Konuya dön')}</div>`}</section>`;
     if(!q.options.some(option=>option.explanation)){
       return `<section class="explanations"><h3>Doğru cevap</h3><p>${letters[q.correct]} · ${rich(q.options[q.correct].text)}</p><p class="small-copy">Kaynak testte bu soru için açıklama yok.</p></section>`;
     }
@@ -689,20 +668,20 @@
       return `<button class="option${cls}" data-action="${action}" data-id="${prefix}${i}" aria-pressed="${chosen===i}"${disabled?' disabled':''}>${o.sourceImage?'':`<span class="letter">${letters[i]}</span>`}<span class="option-copy"><span>${o.sourceImage?originalImage(o.sourceImage,`${letters[i]} seçeneğinin PDF görüntüsü`):rich(o.text)}</span>${reveal&&i===q.correct?'<span class="status-text">✓ Doğru cevap</span>':reveal&&chosen===i?'<span class="status-text">× Yanlış seçimin</span>':''}</span></button>`;
     }).join('')}</div>`;
   }
-  function answerReview(q,chosen,inline=false){
+  function answerReview(q,chosen,inline=false,noBack=false){
     const outcome=chosen===undefined?'blank':chosen===q.correct?'correct':'wrong';
     const retired=M.isRetiredAnswer(q,chosen);
     const message=outcome==='blank'?`Soru boş bırakıldı. Doğru cevap ${letters[q.correct]}.`
       :outcome==='correct'?'✓ Doğru cevap.':`${retired?'Önceki seçeneğin kaldırıldı. ':'× '}Doğru cevap ${letters[q.correct]}.`;
     return `<div class="answer-review" data-outcome="${outcome}">
       <div class="feedback${outcome==='blank'||retired?'':' sr-only'}"${inline?'':' id="run-answer-feedback"'} role="status" tabindex="-1"><strong>${message}</strong></div>
-      ${explanation(q,inline)}
+      ${explanation(q,inline,noBack)}
     </div>`;
   }
-  function question(q,answers,indexLabel,reveal=false,readonly=false){
+  function question(q,answers,indexLabel,reveal=false,readonly=false,{hideTopic=false,noBack=false}={}){
     const chosen=answers[q.id],answered=Object.hasOwn(answers,q.id);
-    return `<div class="question-panel"><div class="question-top"><span class="badge">${esc(q.topicName)}</span>${q.difficulty?`<span class="tag">${esc(q.difficulty)}</span>`:''}${q.id.startsWith('P')?'<span class="tag">Pekiştirme</span>':''}<span class="tag">${indexLabel}</span>${saveButton(q.originalId||q.id,q.owner||activeCourse)}</div><h2 class="question-stem">${questionContent(q)}</h2>${optionList(q,chosen,{reveal,disabled:readonly})}
-    ${reveal?answerReview(q,chosen):''}${!readonly&&answered?`<div class="actions">${btn('Cevabı kaldır','clear-answer','','text-button')}<span class="small-copy">Cevabını başka bir seçenekle değiştirebilirsin.</span></div>`:''}</div>`;
+    return `<div class="question-panel"><div class="question-top">${hideTopic?'':`<span class="badge">${esc(q.topicName)}</span>`}${q.difficulty?`<span class="tag">${esc(q.difficulty)}</span>`:''}${q.id.startsWith('P')?'<span class="tag">Pekiştirme</span>':''}<span class="tag">${indexLabel}</span>${saveButton(q.originalId||q.id,q.owner||activeCourse)}</div><h2 class="question-stem">${questionContent(q)}</h2>${optionList(q,chosen,{reveal,disabled:readonly})}
+    ${reveal?answerReview(q,chosen,false,noBack):''}${!readonly&&answered?`<div class="actions">${btn('Cevabı kaldır','clear-answer','','text-button')}<span class="small-copy">Cevabını başka bir seçenekle değiştirebilirsin.</span></div>`:''}</div>`;
   }
   function runView(review=false){if(!run)return navigate('academy');const q=lookup[run.ids[run.index]],isExam=run.type==='exam',reveal=review||(!isExam&&Object.hasOwn(run.answers,q.id));
     const previousPalette=document.querySelector('.palette'), previousScroll=previousPalette?.scrollTop || 0;
@@ -721,9 +700,12 @@
     });
     const filters=[['all','Tümü'],['blank','Boş'],...(!isExam||review?[['wrong','Yanlış']]:[]),['review','Tekrar bak']];
     const filterButtons=filters.map(([key,label])=>`<button type="button" data-action="palette-filter" data-id="${key}" aria-pressed="${paletteFilter===key}">${label}</button>`).join('');
-    main.innerHTML=`<div class="run-meta"><span>${review?'Cevap incelemesi':isExam?'DENEME SINAVI':run.type==='reinforce'?'PEKİŞTİRME':'Çalışmadaki sıra'} · ${run.index+1} / ${run.ids.length}</span><span class="timer" id="run-timer">${clock()}</span></div><div class="progress" style="margin-bottom:25px"><span style="width:${Object.keys(run.answers).length/run.ids.length*100}%"></span></div>
-    <div class="question-layout"><section>${question(q,run.answers,`${runQuestionNumber(run.index)}. soru`,reveal,review)}<div class="question-bottom"><button class="secondary" data-action="previous"${run.index===0?' disabled':''}>${icon('back')} Önceki</button><div class="actions">${!review?`<button type="button" class="secondary review-toggle" data-action="flag" aria-pressed="${run.flags.includes(q.id)}">↻ ${run.flags.includes(q.id)?'Tekrar bak işaretini kaldır':'Tekrar bak'}</button>`:''}${run.index===run.ids.length-1?btn(review?'Sonuca dön':'Çalışmayı bitir',review?'result':'finish'):btn('Sonraki '+icon('arrow'),'next')}</div></div></section>
-    <aside class="panel palette-panel" aria-label="Soru seçimi"><button type="button" class="palette-toggle" data-action="palette-toggle" aria-expanded="${paletteOpen}" aria-controls="palette-details"><span><strong>Sorular</strong> <small>· ${Object.keys(run.answers).length} cevaplandı / ${run.ids.length}</small></span><span aria-hidden="true">${paletteOpen?'⌃':'⌄'}</span></button><div class="palette-details" id="palette-details" data-open="${paletteOpen}"><div class="palette-desktop-heading"><h3>Sorular</h3><p class="small-copy">${Object.keys(run.answers).length} cevaplandı · ${run.ids.length-Object.keys(run.answers).length} boş · ${run.ids.length} soru</p></div><div class="palette-filters" aria-label="Soruları filtrele">${filterButtons}</div><div class="palette" aria-label="Sorular">${paletteItems.map(({id,i})=>paletteItem(id,i)).join('')}</div>${paletteItems.length?'':'<p class="palette-empty">Bu seçimde soru yok.</p>'}<div class="palette-legend"><span><i class="legend-current"></i>Açık soru</span><span><i class="legend-blank"></i>Boş</span>${isExam&&!review?'<span><i class="legend-answered"></i>Cevaplandı</span>':'<span><i class="legend-correct"></i>Doğru</span><span><i class="legend-wrong"></i>Yanlış</span>'}<span><i class="legend-review">↻</i>Tekrar bak</span></div><p class="palette-hint">Diğer sorular için listeyi kaydır.</p>${btn(review?'Sonuç ekranı':'Çalışmayı bitir',review?'result':'finish','','secondary')}</div></aside></div>`;
+    const weekRun=singleWeekRun();
+    const runContext=review?'Cevap incelemesi':isExam?'Deneme sınavı':run.type==='reinforce'?'Pekiştirme':weekRun?q.topicName:'Çalışma';
+    const chevron='<svg class="run-bar-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg>';
+    main.innerHTML=`<div class="run-bar"><div class="run-bar-info"><strong>${esc(runContext)} · ${run.index+1} / ${run.ids.length}</strong><small>${esc(courseById.get(catalogId()))} · <span class="timer" id="run-timer">${clock()}</span></small></div><div class="run-bar-actions"><button type="button" class="run-bar-button" data-action="palette-toggle" aria-expanded="${paletteOpen}" aria-controls="palette-details">Sorular ${chevron}</button><button type="button" class="run-bar-button run-bar-menu" data-action="run-menu" aria-expanded="${menuOpen}" aria-controls="course-menu">Menü ${chevron}</button></div></div><div class="progress run-progress"><span style="width:${Object.keys(run.answers).length/run.ids.length*100}%"></span></div>
+    <div class="question-layout"><section>${question(q,run.answers,`${runQuestionNumber(run.index)}. soru`,reveal,review,{hideTopic:weekRun,noBack:true})}<div class="question-bottom"><button class="secondary" data-action="previous"${run.index===0?' disabled':''}>${icon('back')} Önceki</button><div class="actions">${!review?`<button type="button" class="secondary review-toggle" data-action="flag" aria-pressed="${run.flags.includes(q.id)}">↻ ${run.flags.includes(q.id)?'Tekrar bak işaretini kaldır':'Tekrar bak'}</button>`:''}${run.index===run.ids.length-1?btn(review?'Sonuca dön':'Çalışmayı bitir',review?'result':'finish'):btn('Sonraki '+icon('arrow'),'next')}</div></div></section>
+    <aside class="panel palette-panel" aria-label="Soru seçimi"><div class="palette-details" id="palette-details" data-open="${paletteOpen}"><div class="palette-desktop-heading"><h3>Sorular</h3><p class="small-copy">${Object.keys(run.answers).length} cevaplandı · ${run.ids.length-Object.keys(run.answers).length} boş · ${run.ids.length} soru</p></div><div class="palette-filters" aria-label="Soruları filtrele">${filterButtons}</div><div class="palette" aria-label="Sorular">${paletteItems.map(({id,i})=>paletteItem(id,i)).join('')}</div>${paletteItems.length?'':'<p class="palette-empty">Bu seçimde soru yok.</p>'}<div class="palette-legend"><span><i class="legend-current"></i>Açık soru</span><span><i class="legend-blank"></i>Boş</span>${isExam&&!review?'<span><i class="legend-answered"></i>Cevaplandı</span>':'<span><i class="legend-correct"></i>Doğru</span><span><i class="legend-wrong"></i>Yanlış</span>'}<span><i class="legend-review">↻</i>Tekrar bak</span></div>${paletteItems.length>20?'<p class="palette-hint">Diğer sorular için listeyi kaydır.</p>':''}${btn(review?'Sonuç ekranı':'Çalışmayı bitir',review?'result':'finish','','secondary')}</div></aside></div>`;
     const panel=main.querySelector?.('.palette-panel'),host=document.getElementById('question-navigator-host');
     if(host)host.replaceChildren?.();
     if(panel&&host&&window.matchMedia?.('(min-width: 801px)').matches)host.replaceChildren(panel);
@@ -1031,7 +1013,8 @@
     'download-prayer-image':()=>{closePrayerMenu();return savePrayerImage();},
     'save-prayer-image':savePrayerImage,
     'start-quick-anyway':()=>start('quick',D.questions.map(q=>q.id)),
-    'palette-toggle':()=>{paletteOpen=!paletteOpen;runView(route==='review');document.querySelector('.palette-toggle')?.focus();},
+    'palette-toggle':()=>{paletteOpen=!paletteOpen;if(paletteOpen)setCourseMenu(false);runView(route==='review');document.querySelector('.run-bar [data-action="palette-toggle"]')?.focus();},
+    'run-menu':()=>{const open=!menuOpen;if(open&&paletteOpen){paletteOpen=false;runView(route==='review');}setCourseMenu(open);document.querySelector('.run-bar [data-action="run-menu"]')?.focus();},
     'palette-filter':id=>{if(['all','blank','wrong','review'].includes(id)){paletteFilter=id;runView(route==='review');document.querySelector(`[data-action="palette-filter"][data-id="${id}"]`)?.focus();}},
     'next-prayer':(_id,target)=>{closePrayerMenu();resetPrayerImage();target.querySelector('.dua-icerik').innerHTML=prayerContent(nextPrayer());},
     'pdf-topic':(id,target)=>exportTest(weekQuestions(id),`${courseTitle(false)} - ${topics[id].name}`,target),
@@ -1216,11 +1199,11 @@
   });
   courseSidebar.addEventListener('click',e=>{
     if(menuOpen&&e.target.closest('#course-menu a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
-      setCourseMenu(false,menuToggle.getClientRects().length>0);
+      setCourseMenu(false,menuToggle.getClientRects().length>0||!!document.querySelector('[data-action="run-menu"]')?.getClientRects().length);
     }
   });
   courseSidebar.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||!menuOpen||!menuToggle.getClientRects().length)return;
+    if(e.key!=='Escape'||!menuOpen)return;
     e.preventDefault();
     setCourseMenu(false,true);
   });
