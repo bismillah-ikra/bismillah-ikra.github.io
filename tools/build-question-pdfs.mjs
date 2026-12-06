@@ -105,7 +105,7 @@ try {
     }
     const header = await readFile(pdf); if (header.subarray(0,5).toString() !== '%PDF-') throw Error(`PDF oluşturulamadı: ${course.name}`);
     if (wordOutput) await writeFile(join(wordOutput, `${course.id}.docx`), buildQuestionDocx(course.name, sets));
-    if (wordOutput && course.id === 'din-bilim-iliskisi') {
+    if (wordOutput && course.id === 'din-bilim-iliskisi-ek-sorular') {
       for (const id of ['50-calisma-sorusu-gruba-atilan', '245-soru-bankasi']) {
         const extra = course.sets.find(set => set.topics.some(topic => topic.id === id));
         const topic = extra?.topics.find(item => item.id === id);

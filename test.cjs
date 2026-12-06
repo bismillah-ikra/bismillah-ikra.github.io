@@ -77,7 +77,7 @@ test('Sürüm değişiminde kayıtlar korunur; bozuk kayıt ve depolama hatası 
   storage.setItem('muskam-progress','{bad');assert.equal(M.load(storage,D.version).consent,false);
   assert.equal(M.persist({setItem:()=>{throw Error()},removeItem:()=>{throw Error()}},M.empty(D.version),true),false);
 });
-function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false){
+function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false,withDinBilimPreparation=false){
   const nodes={},events={},winEvents={},intervals=[];let hash='#home',now=1000000;
   const node=id=>nodes[id]||(nodes[id]={id,innerHTML:'',textContent:'',open:false,dataset:{},value:'',checked:false,attrs:{},
     classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},focus(){},addEventListener(k,fn){this[k]=fn},showModal(){this.open=true},close(){this.open=false}});
@@ -89,6 +89,7 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false){
   window.MUSKAM_DATA=JSON.parse(JSON.stringify(data));
   const files=['assets/theme.js','dersler/courses.js','model.js','prayers.js','exam-preparation-data.js','app.js'];
   if(withImportedCourses)files.unshift('course-data.js');
+  if(withDinBilimPreparation)files.splice(-1,0,'din-bilim-preparation.js');
   for(const file of files)vm.runInContext(fs.readFileSync('./dist/'+file,'utf8'),ctx);
   return {nodes,node,window,document,events,winEvents,intervals,app:window.MuskamApp,html:()=>node('main').innerHTML,
     nav(path){location.hash=path;winEvents.hashchange();},flush(){winEvents.hashchange();},advance(ms){now+=ms;intervals.forEach(fn=>fn());}};
@@ -1056,8 +1057,9 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
     child.execFileSync(process.execPath,['tools/export-question-data.cjs',dir]);
     const exported=JSON.parse(fs.readFileSync(path.join(dir,'question-data.json'),'utf8'));
     const ctx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8'),ctx);
-    const h=harness(published,fakeStorage(),true);
+    const h=harness(published,fakeStorage(),true,true);
     for(const course of exported){
+      if(course.id.startsWith('din-bilim-iliskisi'))continue;
       const extras=Object.values(ctx.window.PAYLASIM_COURSE_DATA).filter(set=>set.parentCourse===course.id);
       assert.equal(course.sets.length,extras.length+1,course.id);
       extras.forEach((set,i)=>assert.deepEqual(course.sets[i+1].questions.map(q=>q.id),Array.from(set.questions,q=>q.id)));
@@ -1069,9 +1071,44 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
     }
     h.nav('ders/ornek-hadis-metinleri-ek/bank');
     assert.ok(h.html().includes('href="./soru-word/ornek-hadis-metinleri.docx"'));
-    assert.equal(exported.find(c=>c.id==='din-bilim-iliskisi').sets[1].questions.length,342);
+    assert.equal(exported.find(c=>c.id==='din-bilim-iliskisi').sets[0].questions.length,250);
+    assert.deepEqual(exported.find(c=>c.id==='din-bilim-iliskisi-ek-sorular').sets.map(s=>s.questions.length),[250,342]);
     assert.equal(exported.find(c=>c.id==='ornek-hadis-metinleri').sets[1].questions.length,27);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('Din-Bilim sınava hazırlık ve ek sorular ayrı çalışır, eski kayıtlar açılır',()=>{
+  const storage=fakeStorage(),legacyId=published.questions[0].id;
+  const previous=M.empty(published.version);
+  previous.bookmarks=[legacyId];
+  M.record(previous,published.questions[0],published.questions[0].correct,1);
+  M.persist(storage,previous,true);
+  const h=harness(published,storage,true,true);
+  const prep=h.window.DIN_BILIM_PREPARATION;
+  assert.equal(prep.questions.length,250);
+  assert.equal(prep.topics.length,15);
+  assert.ok(prep.questions.every(q=>q.options.length===4&&q.explanation.trim()));
+  h.nav('academy');
+  assert.match(h.html(),/Sınava Hazırlık/);
+  assert.match(h.html(),/250 soru · 15 hafta/);
+  assert.doesNotMatch(h.html(),/245-soru-bankasi/);
+  h.nav('extras');
+  assert.match(h.html(),/592 soru/);
+  assert.match(h.html(),/245-soru-bankasi/);
+  h.nav('lesson/eski-hafta-1');
+  assert.match(h.html(),new RegExp('question-'+legacyId));
+  assert.match(h.html(),/Ek sorulara dön/);
+  assert.ok(h.app.getState().records[legacyId].lastCorrect);
+  h.nav('lesson/hafta-15');
+  assert.equal((h.html().match(/class="bank-item"/g)||[]).length,3);
+  h.nav('exam');
+  assert.doesNotMatch(h.html(),/name="exam-source"/);
+  h.events.change({target:{name:'exam-week',value:'hafta-15',checked:true}});
+  h.app.actions['start-exam']();h.flush();
+  const run=h.app.getRun();
+  assert.deepEqual(Array.from(run.ids).sort(),['DBH-15-01','DBH-15-02','DBH-15-03']);
+  h.nav('bank');
+  assert.match(h.node('bank-results').innerHTML,/250 soru listeleniyor/);
+  assert.doesNotMatch(h.node('bank-results').innerHTML,new RegExp('question-'+legacyId));
 });
 test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel kimlik yok',()=>{
   for(const file of ['app.js','model.js','index.html','style.css','data.js','course-data.js']){const text=fs.readFileSync('./dist/'+file,'utf8');

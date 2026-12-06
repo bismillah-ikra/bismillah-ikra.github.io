@@ -20,6 +20,14 @@
       .map((question,index)=>({...question,number:index+1}));
     datasets[defaultCourse]={...original,questions,source:additions.source};
   }
+  const preparation=window.DIN_BILIM_PREPARATION;
+  const legacy=preparation?datasets[defaultCourse]:null;
+  if(preparation)datasets[defaultCourse]={...preparation,version:legacy.version};
+  const legacyTopic=id=>'eski-'+id;
+  const legacyQuestions=legacy?.questions.map(q=>({...q,topic:legacyTopic(q.topic)}))||[];
+  const courseQuestions=dataset=>dataset===datasets[defaultCourse]
+    ?[...dataset.questions,...dataset.reinforcement,...legacyQuestions]:[...dataset.questions,...dataset.reinforcement];
+  const inPreparation=()=>!!preparation&&activeCourse===defaultCourse;
   const extraSetsByCourse=new Map();
   for(const [id,set] of Object.entries(datasets)){
     if(courseById.has(set.parentCourse)&&set.questions.length)extraSetsByCourse.set(set.parentCourse,id);
@@ -30,8 +38,8 @@
   let storage;try{storage=window.localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw Error()},removeItem:()=>{}};}
   const restored=M.load(storage,D.version);
   let state=restored.state,consent=restored.consent,theme=window.SiteTheme.get();
-  if(restored.previousVersion==='din-bilim-9-hafta-v1')M.migrateFourChoices(state,D.questions);
-  if(['din-bilim-9-hafta-v1','din-bilim-four-choice-v1'].includes(restored.previousVersion))M.migrateChoiceOrder(state,D.questions);
+  if(restored.previousVersion==='din-bilim-9-hafta-v1')M.migrateFourChoices(state,courseQuestions(D));
+  if(['din-bilim-9-hafta-v1','din-bilim-four-choice-v1'].includes(restored.previousVersion))M.migrateChoiceOrder(state,courseQuestions(D));
   const courseProgress=new Map([[defaultCourse,state]]);
   const courseRuns=new Map();
   let run=null,route='',renderedHash='',lessonLevel=1,teacherContext=null,confirmAction=null,toastTimer=null;
@@ -48,8 +56,12 @@
   let examConfig={topic:'',count:Math.min(20,D.questions.length),minutes:0};
   function loadQuestions(){
     topics=Object.fromEntries(D.topics.map(t=>[t.id,t]));
+    if(inPreparation())for(const t of legacy.topics){
+      const id=legacyTopic(t.id);
+      topics[id]={...t,id,name:'Ek sorular · '+t.name};
+    }
     weekOrTopic=D.topicLabel|| (D.weekly?'Hafta':'Konu');
-    const questions=[...D.questions,...D.reinforcement];
+    const questions=courseQuestions(D);
     for(const q of questions)q.topicName=topics[q.topic].name;
     lookup=Object.fromEntries(questions.map(q=>[q.id,q]));
     const extraId=extraSetsByCourse.get(activeCourse),extra= datasets[extraId];
@@ -148,7 +160,7 @@
     for(const [id,examRun] of courseRuns){
       if(id===activeCourse||!examRun||examRun.finished||examRun.type!=='exam'||!examRun.deadline||Date.now()<examRun.deadline)continue;
       const dataset=datasets[id],progress=loadCourseProgress(id);
-      const questions=Object.fromEntries([...dataset.questions,...dataset.reinforcement].map(q=>[q.id,q]));
+      const questions=Object.fromEntries(courseQuestions(dataset).map(q=>[q.id,q]));
       const extraId=extraSetsByCourse.get(id),extra=datasets[extraId];
       if(extra)for(const q of extra.questions)questions['extra:'+q.id]={...q,id:'extra:'+q.id,originalId:q.id,owner:extraId,topic:'extra:'+q.topic};
       M.finish(examRun,progress,questions);
@@ -173,7 +185,8 @@
     if(!hasCourseQuestions(id))return 'Soru seti henüz yok';
     const count=`${datasets[id].questions.length} soru`;
     const extraId=extraSetsByCourse.get(id);
-    return extraId?`${count} · ${datasets[extraId].questions.length} ek soru`:count;
+    const extraCount=(datasets[extraId]?.questions.length||0)+(id===defaultCourse?legacyQuestions.length:0);
+    return extraCount?`${count} · ${extraCount} ek soru`:count;
   }
   const catalogId=()=>D.parentCourse??activeCourse;
   const isExtraSet=()=>catalogId()!==activeCourse;
@@ -211,7 +224,8 @@
     document.getElementById('practice-nav').setAttribute('aria-current',page==='sorular'||inPractice?'page':'false');
     document.getElementById('home-nav').setAttribute('aria-current',page==='home'?'page':'false');
     let active=page;
-    if(active==='lesson')active='academy';
+    if(active==='lesson')active=inPreparation()&&route.split('/')[1]?.startsWith('eski-')?'extras':'academy';
+    if(active==='sinav-hazirligi'&&inPreparation())active='academy';
     if(active==='history')active='analysis';
     if(['run','result','review'].includes(active))active=run?.type==='exam'?'exam':'quick';
     const navLink=([id,ic,label],course,count=0,current='')=>{
@@ -221,11 +235,18 @@
     if(inPractice){
       const mainSet=datasets[parentId],mainProgress=loadCourseProgress(parentId);
       const wrongCount=wrongIds(mainSet,mainProgress).length;
-      const courseNav=parentId==='ornek-hadis-metinleri' ? navItems.flatMap(item=>item[0]==='exam'?[item,['sinav-hazirligi','exam','Sınav hazırlığı']]:[item]) : navItems;
+      const hasDinPreparation=parentId===defaultCourse&&preparation;
+      const courseNav=navItems.flatMap(item=>{
+        if(hasDinPreparation&&item[0]==='academy')return [['academy','book','Sınava Hazırlık']];
+        if(hasDinPreparation&&item[0]==='bank')return [item,['extras','grid','Ek sorular']];
+        if(parentId==='ornek-hadis-metinleri'&&item[0]==='exam')return [item,['sinav-hazirligi','exam','Sınav hazırlığı']];
+        return [item];
+      });
       navigation.innerHTML=courseNav.map(([id,ic,label])=>{
-        const count=id==='bank'?mainSet.questions.length+(datasets[extraSetsByCourse.get(parentId)]?.questions.length||0):id==='wrong'?wrongCount:0;
+        const otherCount=datasets[extraSetsByCourse.get(parentId)]?.questions.length||0;
+        const count=id==='bank'?mainSet.questions.length+(hasDinPreparation?0:otherCount):id==='extras'?legacyQuestions.length+otherCount:id==='wrong'?wrongCount:0;
         const name=id==='academy'&&!mainSet.weekly?'Akademi':label;
-        const current=parentId===activeCourse&&id===active?'page':'';
+        const current=(parentId===activeCourse&&id===active)||(hasDinPreparation&&isExtraSet()&&id==='extras')?'page':'';
         const divider=id==='wrong'?'<div class="nav-divider" aria-hidden="true"></div>':'';
         return divider+navLink([id,ic,name],parentId,count,current);
       }).join('');
@@ -255,6 +276,31 @@
   const originalImage=(url,alt)=>`<img class="original-source-image" src="${esc(url)}" alt="${esc(alt)}" loading="lazy">`;
   const questionContent=q=>q.sourceImage?originalImage(q.sourceImage,`${q.number}. sorunun PDF görüntüsü`):q.preparation?`<span class="prep-exam-stem" lang="ar" dir="rtl">${esc(q.stem)}</span>`:rich(q.stem);
   const lessonLabel=i=>`${i+1}. Ders`;
+  function weekQuestions(id){
+    const questions=inPreparation()&&id.startsWith('eski-')?legacyQuestions:D.questions;
+    return questions.filter(q=>q.topic===id);
+  }
+  function weeklyCard(topic,questions,progress,course=activeCourse){
+    const solved=questions.filter(q=>progress.records[q.id]).length;
+    const percent=questions.length?solved/questions.length*100:0;
+    return `<a class="week-card" href="${practiceHref('lesson/'+topic.id,course)}">
+      <span class="week-card-title"><strong>${esc(topic.name)}</strong>${icon('arrow')}</span>
+      <span class="week-card-count">${solved}/${questions.length} çözüldü</span>
+      <span class="progress" aria-hidden="true"><span style="width:${percent}%"></span></span>
+    </a>`;
+  }
+  function dinBilimExtras(){
+    const extraId=extraSetsByCourse.get(activeCourse),extra=datasets[extraId];
+    const progress=loadCourseProgress(extraId);
+    const cards=extra.topics.map(t=>weeklyCard(t,extra.questions.filter(q=>q.topic===t.id),progress,extraId));
+    const archived=legacy.topics.map(t=>{
+      const topic={...t,id:legacyTopic(t.id)};
+      return weeklyCard(topic,weekQuestions(topic.id),state);
+    });
+    main.innerHTML=heading(courseTitle(false),'Ek sorular',`${legacyQuestions.length+extra.questions.length} soru`)+
+      questionDownloads('din-bilim-iliskisi-ek-sorular','Din-Bilim İlişkisi - Ek Sorular','Ek soruları indir','Önceki haftalık sorular ve ek soru setleri.')+
+      `<h2>Önceki haftalık sorular</h2><div class="week-grid">${archived.join('')}</div><h2>Ek soru setleri</h2><div class="week-grid">${cards.join('')}</div>`;
+  }
   function weekCards(){
     const cards=D.topics.map(t=>{
       const questions=D.questions.filter(q=>q.topic===t.id);
@@ -267,7 +313,7 @@
       </a>`;
     });
     const extraId=extraSetsByCourse.get(activeCourse), extra=datasets[extraId];
-    if(!isExtraSet()&&activeCourse===defaultCourse&&extra){
+    if(!inPreparation()&&!isExtraSet()&&activeCourse===defaultCourse&&extra){
       const topic=extra.topics.find(t=>t.id==='50-calisma-sorusu-gruba-atilan');
       if(topic){
         const questions=extra.questions.filter(q=>q.topic===topic.id);
@@ -281,7 +327,7 @@
         </a>`);
       }
     }
-    if(!isExtraSet()&&activeCourse===defaultCourse&&extra){
+    if(!inPreparation()&&!isExtraSet()&&activeCourse===defaultCourse&&extra){
       const topic=extra.topics.find(t=>t.id==='245-soru-bankasi');
       if(topic){
         const questions=extra.questions.filter(q=>q.topic===topic.id);
@@ -310,14 +356,14 @@
     return singleWeekRun()?lookup[run.ids[index]].number:index+1;
   }
   function weekContinuation(id){
-    const questions=D.questions.filter(q=>q.topic===id);
+    const questions=weekQuestions(id);
     const fromList=state.studyPosition?.kind==='list'&&lookup[state.studyPosition.id]?.topic===id;
     if(!fromList&&run?.type==='quick'&&!run.finished&&run.ids.every(qid=>lookup[qid]?.topic===id))return runContinuation();
     const pending=questions.filter(q=>!state.records[q.id]);
     return pending.length?{question:pending[0],ids:pending.map(q=>q.id)}:null;
   }
   function weekSolveLabel(id){
-    const next=weekContinuation(id),questions=D.questions.filter(q=>q.topic===id);
+    const next=weekContinuation(id),questions=weekQuestions(id);
     if(!next)return 'Soruları yeniden çöz';
     if(next.index!==undefined)return `${runQuestionNumber(next.index)}. sorudan devam et`;
     return next.ids.length===questions.length?'Soruları sırayla çöz':`Kalan ${next.ids.length} soruyu çöz`;
@@ -479,8 +525,9 @@
   function academy(){
     if(!D.topics.length){main.innerHTML=emptyContent('AKADEMİ','Henüz ders eklenmedi','Dersler eklendiğinde burada listelenecek.');return;}
     if(D.weekly){
-      const title=isExtraSet()?'Ek sorular':'Haftalara göre sorular';
-      const back=isExtraSet()?backLink(practiceHref('academy',catalogId()),'Ana sorulara dön'):'';
+      const title=isExtraSet()?'Ek sorular':inPreparation()?'Sınava Hazırlık':'Haftalara göre sorular';
+      const dinExtra=isExtraSet()&&catalogId()===defaultCourse&&preparation;
+      const back=isExtraSet()?backLink(practiceHref(dinExtra?'extras':'academy',catalogId()),dinExtra?'Ek sorulara dön':'Ana sorulara dön'):'';
       const groupLabel=D.topicLabel?'başlık':'hafta';
       main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
       return;
@@ -490,11 +537,13 @@
   function sourceBox(t){return `<div class="source-box"><strong>Belge dayanağı</strong><br>${esc(t.source)}<br>${esc(D.source.title)}${t.links.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>`;}
   function lesson(id){const t=topics[id];if(!t)return academy();
     if(D.weekly){
-      const questions=D.questions.filter(q=>q.topic===id);
+      const questions=weekQuestions(id);
+      const archive=inPreparation()&&id.startsWith('eski-');
+      const dinExtra=isExtraSet()&&catalogId()===defaultCourse&&preparation;
       const groupWord = activeCourse==='din-bilim-iliskisi-4-sikli' && ['50-calisma-sorusu-gruba-atilan','245-soru-bankasi'].includes(id)
         ? `<div class="actions"><a class="secondary" href="./soru-word/${esc(id)}.docx${document.querySelector('meta[name="site-release"]')?.content?'?v='+encodeURIComponent(document.querySelector('meta[name="site-release"]').content):''}" download="${esc(t.name)}.docx">Word olarak indir ↓</a></div>` : '';
-      main.innerHTML=backLink(practiceHref('academy'),D.topicLabel?'Başlık listesine dön':'Hafta listesine dön')+
-        heading(isExtraSet()?'EK SORULAR':'HAFTALIK SORU SETİ',esc(t.name),`${questions.length} soru`)+
+      main.innerHTML=(archive||dinExtra?backLink(practiceHref('extras',defaultCourse),'Ek sorulara dön'):backLink(practiceHref('academy'),D.topicLabel?'Başlık listesine dön':'Hafta listesine dön'))+
+        heading(archive||isExtraSet()?'EK SORULAR':inPreparation()?'SINAVA HAZIRLIK':'HAFTALIK SORU SETİ',esc(archive?t.name.replace('Ek sorular · ',''):t.name),`${questions.length} soru`)+
         groupWord+`<div class="actions week-study-action" id="week-study-action">${btn(weekSolveLabel(id),'topic-quick',id)}</div><div class="bank-list">${questions.map(q=>card(q)).join('')}</div><div class="actions" style="margin-top:24px">${btn('Bu testi PDF indir','pdf-topic',id,'secondary')}</div>`;
       return;
     }
@@ -532,6 +581,7 @@
   const questionsForWeeks=weeks=>weeks.size?D.questions.filter(q=>weeks.has(q.topic)):D.questions;
   function filtered(){return !isExtraSet()&&!bankSources.has('main')?[]:M.filter(questionsForWeeks(bankWeeks),state,{status:bankStatus});}
   function filteredExtras(){
+    if(inPreparation())return [];
     const id=extraSetsByCourse.get(activeCourse);
     if(isExtraSet()||!id||!bankSources.has('extra'))return [];
     const set=datasets[id],progress=loadCourseProgress(id);
@@ -569,21 +619,28 @@
       .map(topic=>`<a class="secondary" href="${esc(practiceHref('lesson/'+topic.id,extraId))}">${esc(topic.name)} ${icon('arrow')}</a>`).join('');
     results.innerHTML=`<div class="list-summary"><span>${total} soru listeleniyor</span><div class="actions">${solve}${testLinks}</div></div><div class="bank-list">${total?list.map(q=>card(q)).join('')+extras.map(q=>card(q,extraId)).join(''):'<div class="empty"><h3>Eşleşen soru yok</h3><p>Filtreleri değiştirerek diğer soruları görebilirsin.</p></div>'}</div>`;
   }
-  function bank(){
-    if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
-    const course = catalogId();
-    const filename = esc(courseById.get(course)) + ' - Tüm Sorular';
+  function questionDownloads(id,name,title,description){
+    const filename=esc(name);
     const release = document.querySelector('meta[name="site-release"]')?.content;
     const downloadVersion = release ? '?v=' + encodeURIComponent(release) : '';
-    main.innerHTML=heading(courseTitle(),'Tüm sorular')+`<section class="question-downloads">
-      <div><strong>Tüm sorular bir arada</strong><p>Ana sorular, varsa ek sorular ve cevap anahtarı.</p></div>
+    return `<section class="question-downloads">
+      <div><strong>${title}</strong><p>${description}</p></div>
       <div class="question-download-actions">
-        <a class="secondary" href="./soru-pdf/${esc(course)}.pdf${downloadVersion}" download="${filename}.pdf">PDF indir ↓</a>
-        <a class="secondary" href="./soru-word/${esc(course)}.docx${downloadVersion}" download="${filename}.docx">Word indir ↓</a>
+        <a class="secondary" href="./soru-pdf/${esc(id)}.pdf${downloadVersion}" download="${filename}.pdf">PDF indir ↓</a>
+        <a class="secondary" href="./soru-word/${esc(id)}.docx${downloadVersion}" download="${filename}.docx">Word indir ↓</a>
       </div>
-    </section>
+    </section>`;
+  }
+  function bank(){
+    if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
+    const course=catalogId(),dinExtra=isExtraSet()&&course===defaultCourse&&preparation;
+    const label=inPreparation()?'Sınava Hazırlık':dinExtra?'Ek Sorular':'Tüm Sorular';
+    main.innerHTML=heading(courseTitle(),'Tüm sorular')+
+      questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
+        inPreparation()?'250 soru bir arada':'Tüm sorular bir arada',
+        inPreparation()?'15 haftanın soruları, cevap anahtarı ve açıklamaları.':'Sorular, cevap anahtarı ve açıklamalar.')+`
     <section class="bank-filters" id="bank-filters" aria-label="Soruları filtrele">
-    ${!isExtraSet()?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${extraSetsByCourse.has(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
+    ${!inPreparation()&&!isExtraSet()?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${extraSetsByCourse.has(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
     <label class="form-field bank-filter">Çözüm durumu
       <select id="bank-status">${[['','Tüm sorular'],['new','Henüz çözülmeyen'],['wrong','Son cevabı yanlış'],['saved','Kaydedilen']].map(([v,l])=>`<option value="${v}"${bankStatus===v?' selected':''}>${l}</option>`).join('')}</select>
     </label>
@@ -684,6 +741,7 @@
   }
   function clock(){if(!run)return '';if(run.finished)return time(run.elapsed);if(run.deadline)return 'Kalan '+time(Math.max(0,Math.ceil((run.deadline-Date.now())/1000)));return time(run.elapsed);}
   const examPool=()=>{
+    if(inPreparation())return questionsForWeeks(examWeeks);
     const main=examSources.has('main')?(D.weekly?questionsForWeeks(examWeeks):D.questions.filter(q=>!examConfig.topic||q.topic===examConfig.topic)):[];
     const extraId=extraSetsByCourse.get(activeCourse),extra=datasets[extraId];
     const extras=examSources.has('extra')&&extra?extra.questions.filter(q=>!examExtraTopics.size||examExtraTopics.has(q.topic)).map(q=>lookup['extra:'+q.id]):[];
@@ -715,7 +773,7 @@
       (run?.type==='exam'?(run.finished?`<div class="notice exam-resume">Denemen tamamlandı. ${btn('Deneme sonucunu gör','result','','secondary')}</div>`:`<div class="notice exam-resume"><strong>Devam eden denemen var.</strong> Süreli denemede sayaç işlemeye devam eder. ${btn('Denemeye devam et','resume','','secondary')}</div>`):'')+
       `<form class="panel exam-setup" id="exam-form">
         <h2>Denemeni oluştur</h2>
-        <fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınav hazırlığı soruları</label>`:''}</fieldset>
+        ${inPreparation()?'<p>Kaynak · Sınava Hazırlık soruları</p>':`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${extraSetsByCourse.has(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınav hazırlığı soruları</label>`:''}</fieldset>`}
         ${examSources.has('main')?(D.weekly?D.topicLabel?weekPicker('exam',examWeeks,'Tüm başlıkları dahil et',D.topics,'Başlık seç'):weekPicker('exam',examWeeks,'Tüm haftaları dahil et'):`<label class="form-field exam-field">${weekOrTopic}<select id="exam-topic">${topicOptions(examConfig.topic)}</select></label>`):''}
         ${examSources.has('extra')&&extraSetsByCourse.has(activeCourse)?weekPicker('exam-extra',examExtraTopics,'Tüm ek başlıkları dahil et',datasets[extraSetsByCourse.get(activeCourse)].topics,'Ek soru başlığı seç'):''}
         ${examSources.has('preparation')&&activeCourse==='ornek-hadis-metinleri'?weekPicker('exam-prep',examPrepWeeks,'Tüm hazırlık haftalarını dahil et',(window.EXAM_PREPARATION_WEEKS||[]).map(w=>({id:'prep:'+w.week,name:w.week+'. Hafta'})),'Hazırlık haftası seç'):''}
@@ -858,11 +916,13 @@
     else if(page==='quick'){
       if(!D.questions.length)main.innerHTML=emptyContent('HIZLI ÇÖZÜM','Henüz soru eklenmedi','Yeni sorular eklendiğinde burada çözebilirsin.');
       else if(run?.type==='exam'&&!run.finished)main.innerHTML=heading(courseTitle(),'Tek tek soru çöz')+`<section class="panel"><p>Devam eden bir denemen var. İstersen denemene dönebilir veya soruları liste üzerinden çözebilirsin.</p><div class="actions">${btn('Denemeye devam et','resume')} <a class="secondary" href="${practiceHref('bank')}">Soruları listele</a> ${btn('Yeni çalışma başlat','start-quick-anyway','','secondary')}</div></section>`;
+      else if(inPreparation()&&run&&!run.finished&&run.ids.some(id=>legacyQuestions.some(q=>q.id===id)))main.innerHTML=heading(courseTitle(),'Tek tek soru çöz')+
+        `<section class="panel"><p>Ek sorularda devam eden bir çalışman var.</p><div class="actions">${btn('Sınava Hazırlık sorularıyla başla','start-quick-anyway')} ${btn('Ek soru çalışmasına dön','resume','','secondary')}</div></section>`;
       else if(run&&!run.finished)navigate('run');else start('quick',D.questions.map(q=>q.id));
     }
     else if(page==='academy')academy();else if(page==='lesson')lesson(id);else if(page==='bank'||page==='about')bank();
-    else if(page==='sinav-hazirligi')sinavHazirligi();
-    else if(page==='extras')main.innerHTML=emptyContent(courseTitle(false),'Ek sorular','Bu ders için henüz ek soru eklenmedi.');
+    else if(page==='sinav-hazirligi'){if(inPreparation())academy();else sinavHazirligi();}
+    else if(page==='extras'){if(inPreparation())dinBilimExtras();else main.innerHTML=emptyContent(courseTitle(false),'Ek sorular','Bu ders için henüz ek soru eklenmedi.');}
     else if(page==='wrong'||page==='saved')collection(page);else if(page==='exam')exam();else if(page==='analysis')analysis();
     else if(page==='settings')settings();else if(page==='run'){if(run?.finished)navigate('result');else runView();}
     else if(page==='result')result();else if(page==='review'){if(run?.finished)runView(true);else navigate('run');}
@@ -974,7 +1034,7 @@
     'palette-toggle':()=>{paletteOpen=!paletteOpen;runView(route==='review');document.querySelector('.palette-toggle')?.focus();},
     'palette-filter':id=>{if(['all','blank','wrong','review'].includes(id)){paletteFilter=id;runView(route==='review');document.querySelector(`[data-action="palette-filter"][data-id="${id}"]`)?.focus();}},
     'next-prayer':(_id,target)=>{closePrayerMenu();resetPrayerImage();target.querySelector('.dua-icerik').innerHTML=prayerContent(nextPrayer());},
-    'pdf-topic':(id,target)=>exportTest(D.questions.filter(q=>q.topic===id),`${courseTitle(false)} - ${topics[id].name}`,target),
+    'pdf-topic':(id,target)=>exportTest(weekQuestions(id),`${courseTitle(false)} - ${topics[id].name}`,target),
     'pdf-run':(id,target)=>{if(run?.finished)exportTest(run.ids.map(qid=>lookup[qid]),`${courseTitle(false)} - ${run.type==='exam'?'Deneme sınavı':'Çalışma testi'}`,target);},
     'switch-course':openCoursePicker,
     resume:()=>{
@@ -984,7 +1044,7 @@
     single:id=>start('quick',[id]),'topic-quick':id=>{
       const next=D.weekly&&weekContinuation(id);
       if(next)return continueStudy(next);
-      start('quick',D.questions.filter(q=>q.topic===id).map(q=>q.id));
+      start('quick',weekQuestions(id).map(q=>q.id));
     },
     reinforce:id=>start('reinforce',D.reinforcement.filter(q=>q.topic===id).map(q=>q.id)),
     filtered:()=>start('quick',filtered().map(q=>q.id)),
