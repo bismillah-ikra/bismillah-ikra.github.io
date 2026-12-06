@@ -19,9 +19,11 @@ const data = global.PaylasimCatalog.courses.map(([id, name]) => {
     { name: 'Önceki haftalık sorular', topics: main.topics, questions: main.questions },
     ...extraSets.map(set => ({ name: 'Ek soru setleri', topics: set.topics, questions: set.questions }))
   ] };
+  // Örnek Hadis'in Sayılar seti sitede Sınava hazırlık bölümünde yer alır.
+  const extraName = id === 'ornek-hadis-metinleri' ? 'Sınava hazırlık' : 'Ek sorular';
   return { id, name, sets: [
-    { name: extraSets.length ? 'Ana sorular' : 'Haftalık sorular', topics: main.topics, questions: main.questions },
-    ...extraSets.map(set => ({ name: 'Ek sorular', topics: set.topics, questions: set.questions }))
+    { name: extraSets.length && extraName === 'Ek sorular' ? 'Ana sorular' : 'Haftalık sorular', topics: main.topics, questions: main.questions },
+    ...extraSets.map(set => ({ name: extraName, topics: set.topics, questions: set.questions }))
   ] };
 });
 const dinBilim = data.find(course => course.id === 'din-bilim-iliskisi');
