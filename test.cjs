@@ -97,7 +97,9 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false,wit
 
 test('Dua kartı bütün duaları sırayla gösterir ve başa döner',()=>{
   const h=harness(), content={innerHTML:''}, button={querySelector:()=>content}, seen=[];
-  assert.equal(h.window.PAYLASIM_PRAYERS.length,115);
+  assert.equal(h.window.PAYLASIM_PRAYERS.length,117);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/2140/.test(p.source)).arabic,/ثَبِّتْ قُلُوبَنَا عَلَى دِينِكَ/);
+  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/A‘râf suresi, 43. ayet$/.test(p.source)).meaning,/doğru yolu bulamazdık/);
   assert.equal(h.window.PAYLASIM_PRAYERS.filter(p=>p.source==='Furkân suresi, 74. ayet').length,1);
   assert.match(h.window.PAYLASIM_PRAYERS[1].source, /İbn Mâce, 925/);
   assert.match(h.window.PAYLASIM_PRAYERS[5].arabic, /عِلْمٍ لَا يَنْفَعُ/);

@@ -70,6 +70,16 @@ window.PAYLASIM_PRAYERS = [
     "source": "Müslim, 2655"
   },
   {
+    "arabic": "اللَّهُمَّ يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قُلُوبَنَا عَلَى دِينِكَ",
+    "meaning": "Allah’ım! Ey kalpleri evirip çeviren! Kalplerimizi dinin üzere sabit kıl.",
+    "source": "Tirmizî, 2140’taki duadan"
+  },
+  {
+    "arabic": "الْحَمْدُ لِلَّهِ الَّذِي هَدَانَا لِهَٰذَا وَمَا كُنَّا لِنَهْتَدِيَ لَوْلَا أَنْ هَدَانَا اللَّهُ",
+    "meaning": "Bizi buna eriştiren Allah’a hamdolsun. Allah bize hidayet etmeseydi, biz doğru yolu bulamazdık.",
+    "source": "A‘râf suresi, 43. ayet"
+  },
+  {
     "arabic": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
     "meaning": "Rabbimiz! Eşlerimizi ve çocuklarımızı bize göz aydınlığı kıl ve bizi takva sahiplerine önder eyle.",
     "source": "Furkân suresi, 74. ayet"
