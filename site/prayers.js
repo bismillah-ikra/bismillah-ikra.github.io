@@ -530,11 +530,6 @@ window.PAYLASIM_PRAYERS = [
     "source": "İbrâhîm suresi, 35. ayet (Hz. İbrâhîm’in duası)"
   },
   {
-    "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
-    "meaning": "Allah’ım! Erkek ve dişi şeytanlardan sana sığınırım.",
-    "source": "Buhârî, 142 (tuvalete girerken)"
-  },
-  {
     "arabic": "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَدْخِلْنِي بِرَحْمَتِكَ فِي عِبَادِكَ الصَّالِحِينَ",
     "meaning": "Rabbim! Bana ve anne babama verdiğin nimete şükretmemi ve razı olacağın iyi işler yapmamı sağla. Rahmetinle beni salih kullarının arasına kat.",
     "source": "Neml suresi, 19. ayet"

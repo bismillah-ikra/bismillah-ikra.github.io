@@ -97,7 +97,7 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false,wit
 
 test('Dua kartı bütün duaları sırayla gösterir ve başa döner',()=>{
   const h=harness(), content={innerHTML:''}, button={querySelector:()=>content}, seen=[];
-  assert.equal(h.window.PAYLASIM_PRAYERS.length,119);
+  assert.equal(h.window.PAYLASIM_PRAYERS.length,118);
   assert.equal(h.window.PAYLASIM_PRAYERS.filter(p=>p.source==='Furkân suresi, 74. ayet').length,1);
   assert.match(h.window.PAYLASIM_PRAYERS[1].source, /İbn Mâce, 925/);
   assert.match(h.window.PAYLASIM_PRAYERS[5].arabic, /عِلْمٍ لَا يَنْفَعُ/);
@@ -110,7 +110,6 @@ test('Dua kartı bütün duaları sırayla gösterir ve başa döner',()=>{
   assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/Ankebût suresi/.test(p.source)).source, /Ankebût suresi/);
   assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/5094/.test(p.source)).source, /5094/);
   assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/İbrâhîm suresi/.test(p.source)).source, /İbrâhîm suresi/);
-  assert.match(h.window.PAYLASIM_PRAYERS.find(p=>/142/.test(p.source)).source, /142/);
   assert.ok(h.window.PAYLASIM_PRAYERS.every(p=>p.arabic&&p.meaning&&p.source));
   h.nav('home'); assert.match(h.html(),/data-action="next-prayer"/);
   for(let i=0;i<=h.window.PAYLASIM_PRAYERS.length;i++){
