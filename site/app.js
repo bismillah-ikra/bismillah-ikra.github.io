@@ -615,9 +615,7 @@
       const title=isExtraSet()?'Ek sorular':'Haftalara göre sorular';
       const back=inExtraQuestions()?backLink('#sorular/ek-sorular','Ek sorulara dön'):isExtraSet()?backLink(practiceHref('academy',catalogId()),'Ana sorulara dön'):'';
       const groupLabel=D.topicLabel?'başlık':'hafta';
-      const examNote=inPreparation()?questionDownloads(catalogId(),'Din-Bilim İlişkisi - 250 Soru (sınav için)',
-        'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not'):'';
-      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+examNote+studyControls()+weekCards();
+      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
       return;
     }
     main.innerHTML=heading('AKADEMİ','Konu anlatımları','Ders anlatımlarını oku ve pekiştirme sorularıyla çalış.')+studyControls()+`<div class="lesson-grid">${D.topics.map((t,i)=>`<section class="lesson-card"><div class="meta-line"><span class="eyebrow lesson-number">${lessonLabel(i)}</span><span class="tag">${D.questions.filter(q=>q.topic===t.id).length} soru</span></div><h2>${t.name}</h2><small>${t.subtitle}</small><p>${rich(t.summary)}</p><a class="secondary" href="${practiceHref('lesson/'+t.id)}">Konuyu öğren ${icon('arrow')}</a></section>`).join('')}</div>`;
@@ -705,15 +703,15 @@
       .map(topic=>`<a class="secondary" href="${esc(practiceHref('lesson/'+topic.id,extraId))}">${esc(topic.name)} ${icon('arrow')}</a>`).join('');
     results.innerHTML=`<div class="list-summary"><span>${total} soru listeleniyor</span><div class="actions">${solve}${testLinks}</div></div><div class="bank-list">${total?list.map(q=>card(q)).join('')+extras.map(q=>card(q,extraId)).join(''):'<div class="empty"><h3>Eşleşen soru yok</h3><p>Filtreleri değiştirerek diğer soruları görebilirsin.</p></div>'}</div>`;
   }
-  function questionDownloads(id,name,title,description,note=''){
+  function questionDownloads(id,name,title,description,note='',files={pdf:`./soru-pdf/${id}.pdf`,word:`./soru-word/${id}.docx`}){
     const filename=esc(name);
     const release = document.querySelector('meta[name="site-release"]')?.content;
     const downloadVersion = release ? '?v=' + encodeURIComponent(release) : '';
     return `<section class="question-downloads${note?' exam-note':''}"${note?' role="note"':''}>
       <div>${note?`<span class="exam-note-label">${note}</span>`:''}<strong>${title}</strong><p>${description}</p></div>
       <div class="question-download-actions">
-        <a class="secondary" href="./soru-pdf/${esc(id)}.pdf${downloadVersion}" download="${filename}.pdf">PDF indir ↓</a>
-        <a class="secondary" href="./soru-word/${esc(id)}.docx${downloadVersion}" download="${filename}.docx">Word indir ↓</a>
+        <a class="secondary" href="${esc(files.pdf)}${downloadVersion}" download="${filename}.pdf">PDF indir ↓</a>
+        <a class="secondary" href="${esc(files.word)}${downloadVersion}" download="${filename}.docx">Word indir ↓</a>
       </div>
     </section>`;
   }
@@ -721,10 +719,14 @@
     if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
     const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions();
     const label=dinExtra?'Ek Sorular':'Tüm Sorular';
+    // Sınav soruları: kullanıcının verdiği "Din-Bilim İlişkisi - 250 Soru (sınav için)" dosyası olduğu gibi indirilir.
+    const examFile='./sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin';
     main.innerHTML=heading(courseTitle(),'Tüm sorular')+
+      (inPreparation()?questionDownloads(course,'Din-Bilim İlişkisi - 250 Soru (sınav için)',
+        'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not',
+        {pdf:examFile+'.pdf',word:examFile+'.docx'}):
       questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
-        inPreparation()?'250 soru bir arada':'Tüm sorular bir arada',
-        inPreparation()?'15 haftanın soruları, cevap anahtarı ve açıklamaları.':'Sorular, cevap anahtarı ve açıklamalar.')+`
+        'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.'))+`
     <section class="bank-filters" id="bank-filters" aria-label="Soruları filtrele">
     ${!inPreparation()&&!isExtraSet()?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${listsExtras(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
     <label class="form-field bank-filter">Çözüm durumu

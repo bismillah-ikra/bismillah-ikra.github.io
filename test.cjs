@@ -1187,7 +1187,7 @@ test('Din-Bilim yalnız 250 soruyla kalır, diğerleri Ek Sorular bölümünde k
   assert.match(h.node('bank-results').innerHTML,/250 soru listeleniyor/);
   assert.doesNotMatch(h.node('bank-results').innerHTML,new RegExp('question-'+legacyId));
 });
-test('Din-Bilim sınav notu ve 250 sorunun indirmeleri görünür; yenilenen sorularda eski kayıtlar uyarlanır',()=>{
+test('Din-Bilim Tüm sorular sayfasında sınav notu ve asıl 250 soru dosyası indirilir; yenilenen sorularda eski kayıtlar uyarlanır',()=>{
   const storage=fakeStorage(),previous=M.empty(published.version),four={options:[{},{},{},{}]};
   M.record(previous,{...four,id:'DBH-1-01',correct:3},3,1);  // şık sırası değişti: Fuat Sezgin D'den A'ya
   M.record(previous,{...four,id:'DBH-1-03',correct:3},3,1);  // değişmedi
@@ -1205,14 +1205,26 @@ test('Din-Bilim sınav notu ve 250 sorunun indirmeleri görünür; yenilenen sor
   assert.equal(saved.version,prep.revision);
   assert.equal(saved.records['DBH-1-13'],undefined);
   h.nav('academy');
+  assert.doesNotMatch(h.html(),/exam-note/);
+  h.nav('bank');
   assert.match(h.html(),/class="question-downloads exam-note" role="note"/);
   assert.match(h.html(),/Sınav için bu 250 sorudan sorumluyuz\./);
-  assert.match(h.html(),/href="\.\/soru-pdf\/din-bilim-iliskisi\.pdf[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.pdf"/);
-  assert.match(h.html(),/href="\.\/soru-word\/din-bilim-iliskisi\.docx[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.docx"/);
-  assert.ok(h.html().indexOf('exam-note')<h.html().indexOf('week-card'));
-  h.nav('ders/din-bilim-iliskisi-4-sikli/academy');
+  assert.match(h.html(),/href="\.\/sinav-sorulari\/din-bilim-iliskisi-250-soru-sinav-icin\.pdf[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.pdf"/);
+  assert.match(h.html(),/href="\.\/sinav-sorulari\/din-bilim-iliskisi-250-soru-sinav-icin\.docx[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.docx"/);
+  assert.doesNotMatch(h.html(),/soru-(?:pdf|word)\/din-bilim-iliskisi\./);
+  h.nav('ders/din-bilim-iliskisi-4-sikli/bank');
   assert.doesNotMatch(h.html(),/exam-note/);
-  for(const file of ['soru-pdf/din-bilim-iliskisi.pdf','soru-word/din-bilim-iliskisi.docx'])assert.ok(fs.statSync('./dist/'+file).size>10000,file);
+  // İndirilen Word, kullanıcının verdiği dosyanın kendisidir; içindeki sorular sitedeki 250 soruyla aynıdır.
+  const word=fs.readFileSync('./dist/sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin.docx');
+  const xml=require('node:zlib').inflateRawSync((()=>{const name='word/document.xml';const at=word.indexOf(name);const local=word.lastIndexOf(Buffer.from([0x50,0x4b,3,4]),at);
+    const size=word.readUInt32LE(local+18),start=local+30+word.readUInt16LE(local+26)+word.readUInt16LE(local+28);return word.subarray(start,start+size);})()).toString('utf8');
+  const text=xml.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+  for(const q of prep.questions){
+    assert.ok(text.includes(q.number+'. '+q.stem),q.id);
+    q.options.forEach((o,i)=>assert.ok(text.includes('ABCD'[i]+') '+o.text),q.id+' '+i));
+    assert.ok(text.includes('Doğru cevap: '+'ABCD'[q.correct]+') '+q.options[q.correct].text),q.id);
+  }
+  assert.ok(fs.statSync('./dist/sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin.pdf').size>100000);
 });
 test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel kimlik yok',()=>{
   for(const file of ['app.js','model.js','index.html','style.css','data.js','course-data.js']){const text=fs.readFileSync('./dist/'+file,'utf8');
