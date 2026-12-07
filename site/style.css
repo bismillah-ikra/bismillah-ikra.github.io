@@ -1,4 +1,4 @@
-@font-face{font-family:'Shaikh Hamdullah Mushaf';src:url('https://db.onlinewebfonts.com/t/545e2d6eac66c6985c113d4656797e49.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Scheherazade New';src:url('assets/ScheherazadeNew-Regular.ttf') format('truetype');font-display:swap}
 :root {
   --bg: #f8f5ef;
   --paper: #fffdf9;
@@ -497,7 +497,7 @@ a.course-picker-option:hover { background: var(--accent-soft); }
 .ayet-karti::before{top:-155px;left:-95px}.ayet-karti::after{right:-95px;bottom:-155px}
 .ayet-sus{display:flex;justify-content:center;align-items:center;gap:11px;color:var(--gold)}
 .ayet-sus::before,.ayet-sus::after{content:"";width:35px;height:1px;background:currentColor;opacity:.55}.ayet-sus span{display:block;width:7px;height:7px;border:1px solid currentColor;transform:rotate(45deg)}
-.ayet-karti .ayet-arapca{margin:13px 0 3px;color:var(--accent);font-family:'Shaikh Hamdullah Mushaf','Noto Naskh Arabic','Traditional Arabic',serif;font-weight:400;font-size:clamp(43px,6.3vw,66px);line-height:1.8}
+.ayet-karti .ayet-arapca{margin:13px 0 3px;color:var(--accent);font-family:'Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;font-weight:400;font-size:clamp(43px,6.3vw,66px);line-height:1.8}
 .ayet-karti .ayet-anlam{margin:0;color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:clamp(21px,2.8vw,27px);line-height:1.5}
 .ayet-karti .ayet-kaynak{margin:15px 0 0;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.07em}
 @media(max-width:600px){.ayet-karti{margin-top:24px;padding:35px 18px 32px}.ayet-karti .ayet-arapca{line-height:1.9}}
