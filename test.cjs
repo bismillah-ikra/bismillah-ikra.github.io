@@ -1185,6 +1185,33 @@ test('Din-Bilim yalnız 250 soruyla kalır, diğerleri Ek Sorular bölümünde k
   assert.match(h.node('bank-results').innerHTML,/250 soru listeleniyor/);
   assert.doesNotMatch(h.node('bank-results').innerHTML,new RegExp('question-'+legacyId));
 });
+test('Din-Bilim sınav notu ve 250 sorunun indirmeleri görünür; yenilenen sorularda eski kayıtlar uyarlanır',()=>{
+  const storage=fakeStorage(),previous=M.empty(published.version),four={options:[{},{},{},{}]};
+  M.record(previous,{...four,id:'DBH-1-01',correct:3},3,1);  // şık sırası değişti: Fuat Sezgin D'den A'ya
+  M.record(previous,{...four,id:'DBH-1-03',correct:3},3,1);  // değişmedi
+  M.record(previous,{...four,id:'DBH-1-13',correct:3},0,1);  // soru yenilendi
+  M.persist(storage,previous,true);
+  const h=harness(published,storage,true,true);
+  const prep=h.window.DIN_BILIM_PREPARATION;
+  assert.equal(prep.questions.length,250);
+  assert.equal(prep.questions.find(q=>q.id==='DBH-1-01').options[0].text,'Fuat Sezgin');
+  const records=h.app.getState().records;
+  assert.equal(records['DBH-1-01'].lastAnswer,0);
+  assert.equal(records['DBH-1-03'].lastAnswer,3);
+  assert.equal(records['DBH-1-13'],undefined);
+  const saved=JSON.parse(storage.getItem('muskam-progress'));
+  assert.equal(saved.version,prep.revision);
+  assert.equal(saved.records['DBH-1-13'],undefined);
+  h.nav('academy');
+  assert.match(h.html(),/class="question-downloads exam-note" role="note"/);
+  assert.match(h.html(),/Sınav için bu 250 sorudan sorumluyuz\./);
+  assert.match(h.html(),/href="\.\/soru-pdf\/din-bilim-iliskisi\.pdf[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.pdf"/);
+  assert.match(h.html(),/href="\.\/soru-word\/din-bilim-iliskisi\.docx[^"]*" download="Din-Bilim İlişkisi - 250 Soru \(sınav için\)\.docx"/);
+  assert.ok(h.html().indexOf('exam-note')<h.html().indexOf('week-card'));
+  h.nav('ders/din-bilim-iliskisi-4-sikli/academy');
+  assert.doesNotMatch(h.html(),/exam-note/);
+  for(const file of ['soru-pdf/din-bilim-iliskisi.pdf','soru-word/din-bilim-iliskisi.docx'])assert.ok(fs.statSync('./dist/'+file).size>10000,file);
+});
 test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel kimlik yok',()=>{
   for(const file of ['app.js','model.js','index.html','style.css','data.js','course-data.js']){const text=fs.readFileSync('./dist/'+file,'utf8');
     assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|gtag\s*\(|google-analytics|facebook\.net|MetaPixel/.test(text),file);

@@ -98,6 +98,24 @@
     answers(state.activeRun?.answers);
     records(state.activeRun?.recordBaselines);
   }
+  // Revised question set: remap answers whose options were only reordered, forget answers to replaced questions.
+  function migrateRevisedQuestions(state,questions){
+    const maps=new Map(questions.filter(q=>Array.isArray(q.revisedChoiceMap)).map(q=>[q.id,q.revisedChoiceMap]));
+    const revised=new Set(questions.filter(q=>q.revised).map(q=>q.id));
+    const convert=(id,choice)=>maps.has(id)&&Number.isInteger(choice)&&choice>=0&&choice<maps.get(id).length?maps.get(id)[choice]:choice;
+    const records=items=>{if(!items)return;for(const [id,record] of Object.entries(items)){
+      if(revised.has(id))delete items[id];
+      else if(Number.isInteger(record?.lastAnswer))record.lastAnswer=convert(id,record.lastAnswer);
+    }};
+    const answers=items=>{if(!items)return;for(const [id,choice] of Object.entries(items)){
+      if(revised.has(id))delete items[id];else items[id]=convert(id,choice);
+    }};
+    records(state.records);
+    for(const entry of state.history)answers(entry?.answers);
+    answers(state.activeRun?.answers);
+    records(state.activeRun?.recordBaselines);
+    if(state.examPreparation)answers(state.examPreparation.answers);
+  }
   function load(storage,version,progressKey='muskam-progress'){
     try{if(storage.getItem('muskam-consent')!=='yes')return {state:empty(version),consent:false};
       const parsed=JSON.parse(storage.getItem(progressKey)||'null');
@@ -121,6 +139,6 @@
       else{storage.removeItem(progressKey);storage.removeItem('muskam-consent');}return true;
     }catch{return false;}
   }
-  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder};
+  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder,migrateRevisedQuestions};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.MuskamModel=api;
 })(typeof window!=='undefined'?window:globalThis);

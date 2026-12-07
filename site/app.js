@@ -22,7 +22,7 @@
   }
   const preparation=window.DIN_BILIM_PREPARATION;
   const legacy=preparation?datasets[defaultCourse]:null;
-  if(preparation)datasets[defaultCourse]={...preparation,version:legacy.version};
+  if(preparation)datasets[defaultCourse]={...preparation,version:preparation.revision||legacy.version};
   const legacyTopic=id=>'eski-'+id, legacyId=id=>'eski-'+id;
   // Ek Sorular: questions outside a course's exam set, listed on their own under Çalışma Soruları.
   const extraQuestionSets=new Map();
@@ -53,6 +53,9 @@
   let state=restored.state,consent=restored.consent,theme=window.SiteTheme.get();
   if(restored.previousVersion==='din-bilim-9-hafta-v1')M.migrateFourChoices(state,courseQuestions(D));
   if(['din-bilim-9-hafta-v1','din-bilim-four-choice-v1'].includes(restored.previousVersion))M.migrateChoiceOrder(state,courseQuestions(D));
+  // Sınav sorularının yeni sürümü: eski cevap kayıtlarını değişen şıklara uyarla.
+  const revisedPreparation=!!preparation?.revision&&!!restored.previousVersion&&restored.previousVersion!==D.version;
+  if(revisedPreparation)M.migrateRevisedQuestions(state,D.questions);
   const courseProgress=new Map([[defaultCourse,state]]);
   const courseRuns=new Map();
   let run=null,route='',renderedHash='',lessonLevel=1,teacherContext=null,confirmAction=null,toastTimer=null;
@@ -197,6 +200,7 @@
     }
     return true;
   }
+  if(revisedPreparation&&consent&&M.persist(storage,state,true,progressKey(defaultCourse)))knownRaw.set(progressKey(defaultCourse),JSON.stringify(state));
   if(moveLegacyProgress(state)){
     run=restoreRun(state.activeRun);
     if(consent){
@@ -611,7 +615,9 @@
       const title=isExtraSet()?'Ek sorular':'Haftalara göre sorular';
       const back=inExtraQuestions()?backLink('#sorular/ek-sorular','Ek sorulara dön'):isExtraSet()?backLink(practiceHref('academy',catalogId()),'Ana sorulara dön'):'';
       const groupLabel=D.topicLabel?'başlık':'hafta';
-      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
+      const examNote=inPreparation()?questionDownloads(catalogId(),'Din-Bilim İlişkisi - 250 Soru (sınav için)',
+        'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not'):'';
+      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+examNote+studyControls()+weekCards();
       return;
     }
     main.innerHTML=heading('AKADEMİ','Konu anlatımları','Ders anlatımlarını oku ve pekiştirme sorularıyla çalış.')+studyControls()+`<div class="lesson-grid">${D.topics.map((t,i)=>`<section class="lesson-card"><div class="meta-line"><span class="eyebrow lesson-number">${lessonLabel(i)}</span><span class="tag">${D.questions.filter(q=>q.topic===t.id).length} soru</span></div><h2>${t.name}</h2><small>${t.subtitle}</small><p>${rich(t.summary)}</p><a class="secondary" href="${practiceHref('lesson/'+t.id)}">Konuyu öğren ${icon('arrow')}</a></section>`).join('')}</div>`;
@@ -699,12 +705,12 @@
       .map(topic=>`<a class="secondary" href="${esc(practiceHref('lesson/'+topic.id,extraId))}">${esc(topic.name)} ${icon('arrow')}</a>`).join('');
     results.innerHTML=`<div class="list-summary"><span>${total} soru listeleniyor</span><div class="actions">${solve}${testLinks}</div></div><div class="bank-list">${total?list.map(q=>card(q)).join('')+extras.map(q=>card(q,extraId)).join(''):'<div class="empty"><h3>Eşleşen soru yok</h3><p>Filtreleri değiştirerek diğer soruları görebilirsin.</p></div>'}</div>`;
   }
-  function questionDownloads(id,name,title,description){
+  function questionDownloads(id,name,title,description,note=''){
     const filename=esc(name);
     const release = document.querySelector('meta[name="site-release"]')?.content;
     const downloadVersion = release ? '?v=' + encodeURIComponent(release) : '';
-    return `<section class="question-downloads">
-      <div><strong>${title}</strong><p>${description}</p></div>
+    return `<section class="question-downloads${note?' exam-note':''}"${note?' role="note"':''}>
+      <div>${note?`<span class="exam-note-label">${note}</span>`:''}<strong>${title}</strong><p>${description}</p></div>
       <div class="question-download-actions">
         <a class="secondary" href="./soru-pdf/${esc(id)}.pdf${downloadVersion}" download="${filename}.pdf">PDF indir ↓</a>
         <a class="secondary" href="./soru-word/${esc(id)}.docx${downloadVersion}" download="${filename}.docx">Word indir ↓</a>
