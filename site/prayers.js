@@ -130,11 +130,6 @@ window.PAYLASIM_PRAYERS = [
     "source": "İbrâhîm suresi, 40. ayet"
   },
   {
-    "arabic": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
-    "meaning": "Allah’ım! Bana rahmetinin kapılarını aç.",
-    "source": "Müslim, 713a (mescide girerken)"
-  },
-  {
     "arabic": "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
     "meaning": "Bana sıkıntı dokundu; sen merhametlilerin en merhametlisisin.",
     "source": "Enbiyâ suresi, 83. ayet"
@@ -283,11 +278,6 @@ window.PAYLASIM_PRAYERS = [
     "arabic": "رَبِّ اجْعَلْ هَٰذَا الْبَلَدَ آمِنًا",
     "meaning": "Rabbim! Bu beldeyi güvenli kıl.",
     "source": "İbrâhîm suresi, 35. ayet (Mekke için)"
-  },
-  {
-    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ فِي سَفَرِي هَذَا مِنَ الْبِرِّ وَالتَّقْوَى وَمِنَ الْعَمَلِ مَا تَرْضَى",
-    "meaning": "Allah’ım! Bu yolculuğumda senden iyilik, takva ve razı olacağın işler yapmayı isterim.",
-    "source": "Tirmizî, 3447’den (yolculukta)"
   },
   {
     "arabic": "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
@@ -518,11 +508,6 @@ window.PAYLASIM_PRAYERS = [
     "arabic": "رَبِّ انْصُرْنِي عَلَى الْقَوْمِ الْمُفْسِدِينَ",
     "meaning": "Rabbim! Bozgunculuk yapan topluluğa karşı bana yardım et.",
     "source": "Ankebût suresi, 30. ayet (Hz. Lût’un duası)"
-  },
-  {
-    "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ أَوْ أَزِلَّ أَوْ أُزَلَّ أَوْ أَظْلِمَ أَوْ أُظْلَمَ أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ",
-    "meaning": "Allah’ım! Sapmaktan veya saptırılmaktan, yanılmaktan veya yanıltılmaktan, zulmetmekten veya zulme uğramaktan, cahillik etmekten veya cahilce bir davranışa uğramaktan sana sığınırım.",
-    "source": "Ebû Dâvûd, 5094 (evden çıkarken)"
   },
   {
     "arabic": "وَاجْنُبْنِي وَبَنِيَّ أَنْ نَعْبُدَ الْأَصْنَامَ",
