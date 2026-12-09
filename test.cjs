@@ -1354,23 +1354,5 @@ test('Batıda İslam ek soruları Ek Sorular listesinde ayrı set olarak durur',
   assert.match(h.html(),/BATIDA İSLAM ARAŞTIRMALARI · EK SORULAR/);
   assert.doesNotMatch(h.html(),/Sınav için bu sorulardan sorumluyuz\./);
 });
-test('Değişen Batıda İslam soruları işaretlerini yeni kimlikle korur',()=>{
-  const storage=fakeStorage(),course='batida-islam-arastirmalari';
-  const set={questions:[]};const ctx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8')+';'+fs.readFileSync('site/batida-sinav-sorulari.js','utf8'),ctx);
-  const main=ctx.window.PAYLASIM_COURSE_DATA[course].questions;
-  const replaced=main.find(q=>q.replaces==='S-02-07');
-  assert.ok(replaced&&replaced.id==='BAT-02-04');
-  const previous=M.empty('batida-sinav-v1');
-  previous.bookmarks=['S-02-07','S-01-01'];
-  M.record(previous,{id:'S-02-07',correct:0,options:[{text:'a'}]},0,1);
-  M.persist(storage,previous,true,'muskam-progress:'+course);
-  const h=harness(published,storage,true,true);
-  h.nav('ders/'+course+'/bank');
-  const state=h.app.getState();
-  assert.ok(state.bookmarks.includes('BAT-02-04'));
-  assert.ok(!state.bookmarks.includes('S-02-07'));
-  assert.ok(state.bookmarks.includes('S-01-01'));
-  assert.equal(state.records['S-02-07'],undefined);
-});
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 

@@ -98,21 +98,6 @@
     answers(state.activeRun?.answers);
     records(state.activeRun?.recordBaselines);
   }
-  // Replaced questions (question.replaces = old id): keep bookmarks under the new id, forget answers to the old version.
-  function migrateReplacedQuestions(state,questions){
-    const map=new Map(questions.filter(q=>typeof q.replaces==='string').map(q=>[q.replaces,q.id]));
-    if(!map.size)return;
-    const to=id=>map.get(id)??id;
-    if(state.records)for(const old of map.keys())delete state.records[old];
-    if(Array.isArray(state.bookmarks))state.bookmarks=[...new Set(state.bookmarks.map(to))];
-    const run=state.activeRun;
-    if(run&&Array.isArray(run.ids)){
-      run.ids=run.ids.map(to);
-      for(const key of ['answers','times','recordBaselines'])if(run[key]&&typeof run[key]==='object')for(const old of map.keys())delete run[key][old];
-      if(Array.isArray(run.flags))run.flags=[...new Set(run.flags.map(to))];
-    }
-    if(state.studyPosition)state.studyPosition={...state.studyPosition,id:to(state.studyPosition.id)};
-  }
   // Revised question set: remap answers whose options were only reordered, forget answers to replaced questions.
   function migrateRevisedQuestions(state,questions){
     const maps=new Map(questions.filter(q=>Array.isArray(q.revisedChoiceMap)).map(q=>[q.id,q.revisedChoiceMap]));
@@ -154,6 +139,6 @@
       else{storage.removeItem(progressKey);storage.removeItem('muskam-consent');}return true;
     }catch{return false;}
   }
-  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder,migrateRevisedQuestions,migrateReplacedQuestions};
+  const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder,migrateRevisedQuestions};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.MuskamModel=api;
 })(typeof window!=='undefined'?window:globalThis);
