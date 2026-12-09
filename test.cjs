@@ -88,7 +88,7 @@ function harness(data=D,localStorage=fakeStorage(),withImportedCourses=false,wit
   const ctx=vm.createContext({window,document,localStorage,location,Date:Clock,console,setTimeout:()=>0,clearTimeout(){},setInterval:fn=>intervals.push(fn)});
   window.MUSKAM_DATA=JSON.parse(JSON.stringify(data));
   const files=['assets/theme.js','dersler/courses.js','model.js','prayers.js','exam-preparation-data.js','app.js'];
-  if(withImportedCourses)files.unshift('course-data.js');
+  if(withImportedCourses)files.unshift('course-data.js','batida-sinav-sorulari.js');
   if(withDinBilimPreparation)files.splice(-1,0,'din-bilim-preparation.js');
   for(const file of files)vm.runInContext(fs.readFileSync('./dist/'+file,'utf8'),ctx);
   return {nodes,node,window,document,events,winEvents,intervals,app:window.MuskamApp,html:()=>node('main').innerHTML,
@@ -554,10 +554,10 @@ test('Seçenek sırası değişirken kayıtlı cevapların anlamı ve açık den
 });
 test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeriyor',()=>{
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
-  assert.equal(Object.keys(data).length,11);
+  assert.equal(Object.keys(data).length,12);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,2218);
-  for(const id of ['din-bilim-iliskisi','batida-islam-arastirmalari','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
+  assert.equal(counts,2246);
+  for(const id of ['din-bilim-iliskisi','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,20,id);
     assert.ok(data[id].topics.some(topic=>topic.id==='hafta-14'),id);
   }
@@ -580,7 +580,7 @@ test('Yeni ders haftaları özgün cevaplarıyla arşivde ve çalışmada bulunu
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
   const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
   const courses=[
-    ['batida-islam-arastirmalari',12],['batida-islam-arastirmalari',13],['din-bilim-iliskisi',12],
+    ['din-bilim-iliskisi',12],
     ['guncel-fikhi-problemler',12],['hadis',10],['kelam',11],
     ['klasik-ve-cagdas-islami-dini-akimlar',12],['ornek-hadis-metinleri',12],
     ['islam-ticaret-hukuku',12],['tefsir',11]
@@ -614,9 +614,10 @@ test('Batıda İslam Araştırmaları 13. hafta testi yalnız çalışma sorular
   const record=files.find(file=>file.course===id&&file.folder==='calisma-dosyalari'&&file.name.startsWith('13.'));
   assert.ok(record?.url&&record.wordUrl&&!record.testUrl);
   h.nav('ders/'+id+'/lesson/hafta-13');
+  const week13=set.questions.filter(q=>q.topic==='hafta-13');
   h.app.actions['topic-quick']('hafta-13');h.flush();
-  assert.equal(h.app.getRun().ids.length,20);
-  assert.equal(h.app.getRun().ids[0],'S-13-01');
+  assert.equal(h.app.getRun().ids.length,week13.length);
+  assert.equal(h.app.getRun().ids[0],week13[0].id);
 });
 test('Tefsir 10. hafta soruları listelenir ve cevaplanır',()=>{
   const h=harness(published,fakeStorage(),true),set=h.window.PAYLASIM_COURSE_DATA.tefsir;
@@ -631,7 +632,7 @@ test('Tefsir 10. hafta soruları listelenir ve cevaplanır',()=>{
 });
 test('11. hafta soruları beş derste listelenir ve cevaplanır',()=>{
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
-  for(const slug of ['batida-islam-arastirmalari','guncel-fikhi-problemler','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
+  for(const slug of ['guncel-fikhi-problemler','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     const questions=sets[slug].questions.filter(q=>q.topic==='hafta-11');
     assert.equal(questions.length,20,slug);
     assert.deepEqual(Array.from(questions,q=>q.number),Array.from({length:20},(_,i)=>i+1),slug);
@@ -653,7 +654,7 @@ test('10. hafta dört derste çözülebilir',()=>{
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
   for(const [slug,questions,count] of [
     ['din-bilim-iliskisi',published.questions,15],
-    ['batida-islam-arastirmalari',sets['batida-islam-arastirmalari'].questions,19],
+    ['batida-islam-arastirmalari',sets['batida-islam-arastirmalari'].questions,16],
     ['guncel-fikhi-problemler',sets['guncel-fikhi-problemler'].questions,17],
     ['ornek-hadis-metinleri',sets['ornek-hadis-metinleri'].questions,20]
   ]){
@@ -1112,7 +1113,7 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
   try{
     child.execFileSync(process.execPath,['tools/export-question-data.cjs',dir]);
     const exported=JSON.parse(fs.readFileSync(path.join(dir,'question-data.json'),'utf8'));
-    const ctx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8'),ctx);
+    const ctx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8')+';'+fs.readFileSync('site/batida-sinav-sorulari.js','utf8'),ctx);
     const h=harness(published,fakeStorage(),true,true);
     for(const course of exported){
       if(course.id.startsWith('din-bilim-iliskisi'))continue;
@@ -1225,6 +1226,52 @@ test('Din-Bilim Tüm sorular sayfasında sınav notu ve asıl 250 soru dosyası 
     assert.ok(text.includes('Doğru cevap: '+'ABCD'[q.correct]+') '+q.options[q.correct].text),q.id);
   }
   assert.ok(fs.statSync('./dist/sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin.pdf').size>100000);
+});
+test('Batıda sınav soruları ana sorular, sınav dışındakiler Ek sorular olur ve kayıtlar doğru taşınır',()=>{
+  const id='batida-islam-arastirmalari',ekId=id+'-ek';
+  const oldCtx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8'),oldCtx);
+  const oldSet=oldCtx.window.PAYLASIM_COURSE_DATA[id];
+  const newCtx={window:{}};vm.runInNewContext(fs.readFileSync('site/course-data.js','utf8')+';'+fs.readFileSync('site/batida-sinav-sorulari.js','utf8'),newCtx);
+  const main=newCtx.window.PAYLASIM_COURSE_DATA[id],ek=newCtx.window.PAYLASIM_COURSE_DATA[ekId];
+  assert.equal(main.questions.length,201);
+  assert.equal(ek.questions.length,94);
+  const mainIds=new Set(main.questions.map(q=>q.id));
+  assert.ok(ek.questions.every(q=>!mainIds.has(q.id)));
+  const oldQ=qid=>oldSet.questions.find(q=>q.id===qid);
+  const reorderedOld=oldQ('S-07-08'),sameOld=oldQ('S-01-01'),leftoverOld=oldQ(ek.questions[0].id);
+  assert.ok(reorderedOld&&sameOld&&leftoverOld);
+  const storage=fakeStorage();
+  const previous=M.empty('ders-testleri-v1');
+  for(const q of [sameOld,reorderedOld,leftoverOld])M.record(previous,q,q.correct,1);
+  M.persist(storage,previous,true,'muskam-progress:'+id);
+  const h=harness(published,storage,true,true);
+  h.nav('ders/'+id+'/academy');
+  const records=h.app.getState().records;
+  assert.ok(records['S-01-01']);
+  const newQ=main.questions.find(q=>q.id==='S-07-08');
+  assert.equal(newQ.options[records['S-07-08'].lastAnswer].text,reorderedOld.options[reorderedOld.correct].text);
+  assert.equal(records[leftoverOld.id],undefined);
+  const savedEk=JSON.parse(storage.getItem('muskam-progress:'+ekId));
+  assert.ok(savedEk.records[leftoverOld.id]);
+  const savedMain=JSON.parse(storage.getItem('muskam-progress:'+id));
+  assert.equal(savedMain.records[leftoverOld.id],undefined);
+  assert.equal(savedMain.version,'batida-sinav-v1');
+  // Sınav dosyası olduğu gibi indirilir; içindeki 201 soru sitedeki ana sorularla aynıdır.
+  h.nav('ders/'+id+'/bank');
+  assert.match(h.html(),/class="question-downloads exam-note" role="note"/);
+  assert.match(h.html(),/Sınav için bu sorulardan sorumluyuz\./);
+  assert.match(h.html(),/href="\.\/sinav-sorulari\/batida-islam-arastirmalari-sinav\.docx"[^>]*download="Batıda İslam Araştırmaları- Cevaplar Soruların Altında \(sınav için\)\.docx"/);
+  const word=fs.readFileSync('./dist/sinav-sorulari/batida-islam-arastirmalari-sinav.docx');
+  const entry=(()=>{const at=word.indexOf('word/document.xml');const local=word.lastIndexOf(Buffer.from([0x50,0x4b,3,4]),at);
+    const size=word.readUInt32LE(local+18),start=local+30+word.readUInt16LE(local+26)+word.readUInt16LE(local+28);return require('node:zlib').inflateRawSync(word.subarray(start,start+size)).toString('utf8');})();
+  const text=entry.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+  for(const q of main.questions){
+    const week=Number(q.topic.split('-')[1]);
+    assert.ok(text.includes(q.stem),q.id);
+    q.options.forEach((o,i)=>assert.ok(text.includes('ABCD'[i]+') '+o.text),q.id));
+    assert.ok(text.includes('Cevap: '+'ABCD'[q.correct]+'  |  Açıklama: '+q.explanation.slice(0,40)),q.id);
+    assert.ok(week>=1&&week<=15);
+  }
 });
 test('Dağıtılan varlıklarda izleyici, ağ çağrısı, belge veya kişisel kimlik yok',()=>{
   for(const file of ['app.js','model.js','index.html','style.css','data.js','course-data.js']){const text=fs.readFileSync('./dist/'+file,'utf8');

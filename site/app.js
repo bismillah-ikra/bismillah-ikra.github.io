@@ -125,11 +125,38 @@
   const knownRaw=new Map();
   const readRaw=key=>{try{return storage.getItem(key);}catch{return null;}};
   if(consent)knownRaw.set(progressKey(defaultCourse),readRaw(progressKey(defaultCourse)));
+  // Batıda sınav sorularında yalnız şık sırası değişenlerin kayıtları yeni sıraya çevrilir (eski sürümden geçişte).
+  const choiceOrderVersions=new Map([['batida-islam-arastirmalari','ders-testleri-v1']]);
+  function loadStored(id,key){
+    const restored=M.load(storage,datasets[id].version,key);
+    if(choiceOrderVersions.get(id)===restored.previousVersion)M.migrateChoiceOrder(restored.state,courseQuestions(datasets[id]));
+    return restored;
+  }
+  // Sınav dışında kalan sorular Ek sorular setine taşınır; kayıtları da birlikte taşınır.
+  const splitCourses=new Map([['batida-islam-arastirmalari','batida-islam-arastirmalari-ek']]);
+  function moveSplitProgress(from){
+    const to=splitCourses.get(from),ids=new Set(datasets[to].questions.map(q=>q.id));
+    const source=courseProgress.get(from);
+    const moved=Object.keys(source.records).filter(id=>ids.has(id)),marks=source.bookmarks.filter(id=>ids.has(id));
+    if(!moved.length&&!marks.length)return;
+    const target=loadCourseProgress(to);
+    for(const id of moved){
+      const record=source.records[id],other=target.records[id];
+      if(!other||(record?.lastAt||0)>(other?.lastAt||0))target.records[id]=record;
+      delete source.records[id];
+    }
+    target.bookmarks=[...new Set([...target.bookmarks,...marks])];
+    source.bookmarks=source.bookmarks.filter(id=>!ids.has(id));
+    if(source.activeRun?.ids?.some(id=>ids.has(id)))delete source.activeRun;
+    if(source.studyPosition&&ids.has(source.studyPosition.id))delete source.studyPosition;
+    if(consent)for(const key of [from,to]){const p=courseProgress.get(key);if(M.persist(storage,p,true,progressKey(key)))knownRaw.set(progressKey(key),JSON.stringify(p));}
+  }
   function loadCourseProgress(id){
     if(!courseProgress.has(id)){
-      const progress=consent?M.load(storage,datasets[id].version,progressKey(id)).state:M.empty(datasets[id].version);
+      const progress=consent?loadStored(id,progressKey(id)).state:M.empty(datasets[id].version);
       if(consent)knownRaw.set(progressKey(id),readRaw(progressKey(id)));
       courseProgress.set(id,progress);
+      if(splitCourses.has(id))moveSplitProgress(id);
     }
     return courseProgress.get(id);
   }
@@ -152,10 +179,11 @@
   function syncCourse(id,keepLocal=false){
     const key=progressKey(id),local=courseProgress.get(id),raw=readRaw(key);
     if(!local||raw===null||raw===knownRaw.get(key))return false;
-    const merged=mergeProgress(M.load(storage,datasets[id].version,key).state,local,keepLocal);
+    const merged=mergeProgress(loadStored(id,key).state,local,keepLocal);
     if(id===defaultCourse)moveLegacyProgress(merged);
     knownRaw.set(key,raw);
     courseProgress.set(id,merged);
+    if(splitCourses.has(id))moveSplitProgress(id);
     if(id===activeCourse){state=merged;if(!keepLocal)run=restoreRun(state.activeRun);}
     else if(!keepLocal)courseRuns.delete(id);
     return true;
@@ -703,6 +731,8 @@
       .map(topic=>`<a class="secondary" href="${esc(practiceHref('lesson/'+topic.id,extraId))}">${esc(topic.name)} ${icon('arrow')}</a>`).join('');
     results.innerHTML=`<div class="list-summary"><span>${total} soru listeleniyor</span><div class="actions">${solve}${testLinks}</div></div><div class="bank-list">${total?list.map(q=>card(q)).join('')+extras.map(q=>card(q,extraId)).join(''):'<div class="empty"><h3>Eşleşen soru yok</h3><p>Filtreleri değiştirerek diğer soruları görebilirsin.</p></div>'}</div>`;
   }
+  // Sınav dosyası olan derslerde kullanıcının verdiği Word dosyası ve onun PDF hâli indirilir.
+  const sinavDosyalari=new Map([['batida-islam-arastirmalari',{base:'./sinav-sorulari/batida-islam-arastirmalari-sinav',name:'Batıda İslam Araştırmaları- Cevaplar Soruların Altında (sınav için)',title:'Sınav için bu sorulardan sorumluyuz.',description:'Soruların tamamını cevapları soruların altında olacak şekilde indirebilirsin.'}]]);
   function questionDownloads(id,name,title,description,note='',files={pdf:`./soru-pdf/${id}.pdf`,word:`./soru-word/${id}.docx`}){
     const filename=esc(name);
     const release = document.querySelector('meta[name="site-release"]')?.content;
@@ -719,14 +749,16 @@
     if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
     const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions();
     const label=dinExtra?'Ek Sorular':'Tüm Sorular';
-    // Sınav soruları: kullanıcının verdiği "Din-Bilim İlişkisi - 250 Soru (sınav için)" dosyası olduğu gibi indirilir.
+    // Sınav soruları: kullanıcının verdiği dosya olduğu gibi indirilir.
     const examFile='./sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin';
-    main.innerHTML=heading(courseTitle(),'Tüm sorular')+
-      (inPreparation()?questionDownloads(course,'Din-Bilim İlişkisi - 250 Soru (sınav için)',
+    const sinav=sinavDosyalari.get(course);
+    const downloads=inPreparation()?questionDownloads(course,'Din-Bilim İlişkisi - 250 Soru (sınav için)',
         'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not',
         {pdf:examFile+'.pdf',word:examFile+'.docx'}):
+      (sinav&&!dinExtra?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):'')+
       questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
-        'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.'))+`
+        'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.');
+    main.innerHTML=heading(courseTitle(),'Tüm sorular')+downloads+`
     <section class="bank-filters" id="bank-filters" aria-label="Soruları filtrele">
     ${!inPreparation()&&!isExtraSet()?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${listsExtras(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
     <label class="form-field bank-filter">Çözüm durumu
