@@ -776,7 +776,7 @@
     ${D.source.title?`<p class="source-box">Soru kaynağı · ${D.source.url?`<a href="${esc(D.source.url)}" target="_blank" rel="noopener noreferrer">${esc(D.source.title)}</a>`:esc(D.source.title)}</p>`:''}`;bankResults();}
   function collection(kind){const isWrong=kind==='wrong',ids=isWrong?wrongIds():state.bookmarks;const list=ids.filter(id=>lookup[id]).map(id=>lookup[id]);
     main.innerHTML=heading(isWrong?'':'TEKRAR DEFTERİM',isWrong?'Yanlışlarım':'Yeniden dönmek istediklerin.',isWrong?'Son cevabı yanlış olan ana sorular burada. Yeniden doğru çözdüğün soru bu listeden çıkar.':'Kaydettiğin sorular burada görünür. Yer imleri, yanlışlar listesinden bağımsız tutulur.')+
-    (list.length?`<div class="list-summary"><span>${list.length} soru</span>${btn(isWrong?'Yanlışları yeniden çöz':'Kaydedilenleri çöz',isWrong?'retry-wrongs':'retry-saved','','secondary')}</div><div class="bank-list">${list.map(q=>card(q)).join('')}</div>`:`<div class="empty">${icon(isWrong?'check':'save')}<h3>${isWrong?'Henüz yanlış soru yok':'Defterin henüz boş'}</h3><p>${isWrong?'Cevaplarından sonra gerek duyduğun sorular burada görünecek.':'Soru kartındaki yer imi simgesini kullanarak bir soruyu kaydedebilirsin.'}</p><a href="${practiceHref('bank')}" class="secondary">Tüm sorulara git</a></div>`);
+    (list.length?`<div class="list-summary"><span>${list.length} soru</span>${btn(isWrong?'Yanlışları yeniden çöz':'Kaydedilenleri çöz',isWrong?'retry-wrongs':'retry-saved','','secondary')}${isWrong?'':btn('İşaretlenenleri temizle','clear-marks','','secondary')}</div><div class="bank-list">${list.map(q=>card(q)).join('')}</div>`:`<div class="empty">${icon(isWrong?'check':'save')}<h3>${isWrong?'Henüz yanlış soru yok':'Defterin henüz boş'}</h3><p>${isWrong?'Cevaplarından sonra gerek duyduğun sorular burada görünecek.':'Soru kartındaki yer imi simgesini kullanarak bir soruyu kaydedebilirsin.'}</p><a href="${practiceHref('bank')}" class="secondary">Tüm sorulara git</a></div>`);
   }
   function markRunPosition(){
     state.studyPosition={kind:'run',id:run.ids[run.index]};
@@ -1200,6 +1200,7 @@
     'clear-exam-prep-weeks':()=>{examPrepWeeks.clear();exam();document.getElementById('exam-prep-week-toggle').focus();},
     'close-bank-filters':()=>setBankFilters(false,true),
     'retry-wrongs':()=>start('quick',wrongIds()),'retry-saved':()=>start('quick',state.bookmarks),
+    'clear-marks':()=>{const count=state.bookmarks.length;confirm('İşaretlenenleri temizle?',`${courseById.get(catalogId())} dersinde işaretlenen ${count} soru tekrar defterinden kaldırılacak. Cevapların ve sonuçların silinmez.`,()=>{state.bookmarks=[];save();render(false);toast('İşaretlenen sorular temizlendi.');});},
     bookmark:id=>{state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];save();render(false);toast(state.bookmarks.includes(id)?'Soru tekrar defterine kaydedildi.':'Yer imi kaldırıldı.');},
     level:id=>{lessonLevel=Number(id);lesson(route.split('/')[1]);},
     learn:id=>{teacherContext=id;lessonLevel=1;navigate('lesson/'+lookup[id].topic);},

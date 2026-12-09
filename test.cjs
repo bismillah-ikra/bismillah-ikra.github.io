@@ -1366,5 +1366,21 @@ test('Yeni ziyaretçide ilerleme varsayılan olarak bu cihazda kaydedilir',()=>{
   const reopened=harness(published,storage,true);
   assert.ok(reopened.app.getState().bookmarks.includes(published.questions[0].id));
 });
+test('İşaretlenen soruları yalnız bu derste temizler, cevap kayıtlarını korur',()=>{
+  const storage=fakeStorage(),h=harness(published,storage,true);
+  const [q1,q2]=published.questions;
+  h.app.actions.bookmark(q1.id);h.app.actions.bookmark(q2.id);
+  M.record(h.app.getState(),q1,q1.correct,1,0);
+  h.nav('saved');
+  assert.match(h.html(),/data-action="clear-marks"/);
+  h.app.actions['clear-marks']();
+  assert.match(h.node('confirm-text').textContent,/2 soru/);
+  h.node('confirm-ok').click();
+  assert.equal(h.app.getState().bookmarks.length,0);
+  assert.ok(h.app.getState().records[q1.id]);
+  const reopened=harness(published,storage,true);
+  assert.equal(reopened.app.getState().bookmarks.length,0);
+  assert.ok(reopened.app.getState().records[q1.id]);
+});
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 
