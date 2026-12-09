@@ -65,10 +65,11 @@ test('Konu, zorluk, yeni/yanlış/kayıt filtreleri birlikte çalışır',()=>{
   assert.equal(M.filter(D.questions,s,{status:'saved',topic:'sayilar',difficulty:'Kolay'}).length,1);
 });
 function fakeStorage(){const map=new Map();return {map,getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};}
-test('Yerel saklama varsayılan kapalı; onayla kaydet, kapatınca sil',()=>{
-  const storage=fakeStorage(),s=M.empty(D.version);assert.equal(M.load(storage,D.version).consent,false);M.persist(storage,s,false);assert.equal(storage.map.size,0);
+test('Yerel saklama varsayılan açık; kapatınca kayıtlar silinir ve kapalı kalır',()=>{
+  const storage=fakeStorage(),s=M.empty(D.version);assert.equal(M.load(storage,D.version).consent,true);
   M.record(s,lookup.Q001,lookup.Q001.correct,2,0);M.persist(storage,s,true);assert.equal(M.load(storage,D.version).state.records.Q001.lastCorrect,true);
-  M.persist(storage,s,false);assert.equal(storage.map.size,0);
+  M.persist(storage,s,false);assert.equal(storage.getItem('muskam-progress'),null);assert.equal(storage.getItem('muskam-consent'),'no');
+  assert.equal(M.load(storage,D.version).consent,false);
 });
 test('Sürüm değişiminde kayıtlar korunur; bozuk kayıt ve depolama hatası güvenli karşılanır',()=>{
   const storage=fakeStorage(),old=M.empty('old');old.theme='dark';old.bookmarks=['Q001'];M.persist(storage,old,true);
@@ -332,7 +333,7 @@ test('Arayüz kontrolü: yer imi, tema, izin, temizleme ve pekiştirme kayıtlar
   const h=harness();h.app.actions.bookmark('P001');h.nav('saved');assert.ok(h.html().includes(lookup.P001.stem.slice(0,20)));
   h.app.actions.theme();assert.equal(h.document.documentElement.dataset.theme,'dark');
   h.events.change({target:{id:'remember',checked:true,dataset:{}}});assert.equal(h.app.getConsent(),true);assert.equal(h.window.localStorage.getItem('muskam-consent'),'yes');
-  h.app.actions.clear();h.node('confirm-ok').click();assert.equal(h.app.getState().bookmarks.length,0);assert.deepEqual([...h.window.localStorage.map.keys()].filter(k=>k!=='dua-card-index'&&k!=='paylasim-theme'),[]);assert.equal(h.document.documentElement.dataset.theme,'dark');
+  h.app.actions.clear();h.node('confirm-ok').click();assert.equal(h.app.getState().bookmarks.length,0);assert.equal(h.window.localStorage.getItem('muskam-consent'),'yes');assert.deepEqual(JSON.parse(h.window.localStorage.getItem('muskam-progress')).bookmarks,[]);assert.equal(h.document.documentElement.dataset.theme,'dark');
 });
 test('Tema yalnız ana sayfada değiştirilir ve kayıt izninden bağımsız korunur',()=>{
   const storage=fakeStorage(),h=harness(published,storage);
@@ -344,7 +345,7 @@ test('Tema yalnız ana sayfada değiştirilir ve kayıt izninden bağımsız kor
   }
   const reloaded=harness(published,storage);reloaded.nav('academy');
   assert.equal(reloaded.document.documentElement.dataset.theme,'dark');
-  assert.equal(reloaded.app.getConsent(),false);
+  assert.equal(reloaded.app.getConsent(),true);
   reloaded.nav('home');reloaded.app.actions.theme();assert.equal(storage.getItem('paylasim-theme'),'light');
   const light=harness(published,storage);light.nav('bank');assert.equal(light.document.documentElement.dataset.theme,'light');
 });
@@ -386,7 +387,8 @@ test('Din-Bilim soruları dört seçenek ve geçerli cevap anahtarı içeriyor',
     assert.ok(q.options[q.correct].text);
     assert.ok(q.explanation?.trim(), q.id);
   }
-  const h=harness(published);
+  const off=fakeStorage();off.setItem('muskam-consent','no');
+  const h=harness(published,off);
   h.nav('sorular/din-bilim-iliskisi');
   assert.match(h.html(),/<h1>Haftalara göre sorular<\/h1>/);
   assert.match(h.html(),/203 soru · 13 hafta/);
@@ -768,7 +770,8 @@ test('Ana ve ek soru havuzları ile çözüm kayıtları ayrıdır',()=>{
   assert.equal(reloaded.node('current-course-name').textContent,'Kelam');
   assert.equal(reloaded.node('extra-question-nav').hidden,true);
   reloaded.events.change({target:{id:'remember',checked:false}});
-  assert.deepEqual([...storage.map.keys()].filter(k=>k!=='dua-card-index'),[]);
+  assert.deepEqual([...storage.map.keys()].filter(k=>k!=='dua-card-index'&&k!=='muskam-consent'),[]);
+  assert.equal(storage.getItem('muskam-consent'),'no');
 });
 test('Gruba atılan 50 soru ayrı başlıkta orijinal anahtarla çözülür',()=>{
   const h=harness(published,fakeStorage(),true);
@@ -904,10 +907,10 @@ test('Diğer sekmede kayıt kapatıldığında açık sekme kayıtları yeniden 
   const second=harness(published,storage,true);
   first.nav('settings');
   first.events.change({target:{id:'remember',checked:false}});
-  second.winEvents.storage({key:'muskam-consent',newValue:null});
+  second.winEvents.storage({key:'muskam-consent',newValue:'no'});
   second.winEvents.pagehide();
   assert.equal(second.app.getConsent(),false);
-  assert.equal(storage.getItem('muskam-consent'),null);
+  assert.equal(storage.getItem('muskam-consent'),'no');
   assert.equal(storage.getItem('muskam-progress'),null);
 });
 test('Denemede ana ve ek başlıklar seçilir; kayıtlar yenilemede korunur',()=>{
@@ -931,7 +934,8 @@ test('Denemede ana ve ek başlıklar seçilir; kayıtlar yenilemede korunur',()=
   assert.equal(reopened.app.getState().records[ids[0].slice(6)].lastAnswer,0);
   reopened.nav('settings');assert.match(reopened.html(),/id="remember"[^>]* checked/);
   reopened.events.change({target:{id:'remember',checked:false}});
-  assert.deepEqual([...storage.map.keys()].filter(k=>k!=='dua-card-index'),[]);
+  assert.deepEqual([...storage.map.keys()].filter(k=>k!=='dua-card-index'&&k!=='muskam-consent'),[]);
+  assert.equal(storage.getItem('muskam-consent'),'no');
 });
 test('Tekrar olan ek soru kaldırıldığında kayıtlı karma deneme kalan sorularla açılır',()=>{
   const storage=fakeStorage();
@@ -1353,6 +1357,14 @@ test('Batıda İslam ek soruları Ek Sorular listesinde ayrı set olarak durur',
   h.nav('ders/batida-islam-arastirmalari-ek/bank');
   assert.match(h.html(),/BATIDA İSLAM ARAŞTIRMALARI · EK SORULAR/);
   assert.doesNotMatch(h.html(),/Sınav için bu sorulardan sorumluyuz\./);
+});
+test('Yeni ziyaretçide ilerleme varsayılan olarak bu cihazda kaydedilir',()=>{
+  const storage=fakeStorage(),h=harness(published,storage,true);
+  assert.equal(h.app.getConsent(),true);
+  h.app.actions.bookmark(published.questions[0].id);
+  assert.equal(storage.getItem('muskam-consent'),'yes');
+  const reopened=harness(published,storage,true);
+  assert.ok(reopened.app.getState().bookmarks.includes(published.questions[0].id));
 });
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 

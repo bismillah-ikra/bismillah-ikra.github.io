@@ -117,7 +117,7 @@
     if(state.examPreparation)answers(state.examPreparation.answers);
   }
   function load(storage,version,progressKey='muskam-progress'){
-    try{if(storage.getItem('muskam-consent')!=='yes')return {state:empty(version),consent:false};
+    try{if(storage.getItem('muskam-consent')==='no')return {state:empty(version),consent:false};
       const parsed=JSON.parse(storage.getItem(progressKey)||'null');
       const state=empty(version);
       state.theme=parsed?.theme==='dark'?'dark':'light';
@@ -136,7 +136,7 @@
   }
   function persist(storage,state,consent,progressKey='muskam-progress'){
     try{if(consent){storage.setItem(progressKey,JSON.stringify(state));storage.setItem('muskam-consent','yes');}
-      else{storage.removeItem(progressKey);storage.removeItem('muskam-consent');}return true;
+      else{storage.removeItem(progressKey);storage.setItem('muskam-consent','no');}return true;
     }catch{return false;}
   }
   const api={normalize,empty,createRun,tick,answer,score,record,finish,filter,shuffle,load,persist,isRetiredAnswer,migrateFourChoices,migrateChoiceOrder,migrateRevisedQuestions};

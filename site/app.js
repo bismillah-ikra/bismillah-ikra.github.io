@@ -958,7 +958,7 @@
     }).join('');
     main.innerHTML=backLink(practiceHref('analysis'),'Başarı analizine dön')+heading('ÇALIŞMA GEÇMİŞİ','Cevapların',`${date(entry.at)} · ${entry.correct} doğru · ${entry.wrong} yanlış · ${entry.blank} boş`)+`<div class="bank-list">${rows}</div>`;
   }
-  function settings(){main.innerHTML=heading('GİZLİLİK VE TERCİHLER','Çalışmanın kontrolü sende.','Uygulama öğrenci hesabı, kimlik bilgisi veya merkezi sonuç kaydı istemez.')+`<div class="settings"><section class="panel"><div class="setting-row"><div><h3>${rememberLabel}</h3><p>Etkinleştirirsen cevap kayıtların, yer imlerin, tüm çalışma sonuçların, devam eden çalışman ve tema tercihin yalnızca şu anda kullandığın cihaz ve tarayıcıda saklanır. Tarayıcı verilerini silersen kayıtlar kaybolabilir.</p></div><input class="toggle" id="remember" type="checkbox" aria-label="${rememberLabel}"${consent?' checked':''}></div>
+  function settings(){main.innerHTML=heading('GİZLİLİK VE TERCİHLER','Çalışmanın kontrolü sende.','Uygulama öğrenci hesabı, kimlik bilgisi veya merkezi sonuç kaydı istemez.')+`<div class="settings"><section class="panel"><div class="setting-row"><div><h3>${rememberLabel}</h3><p>Açıkken cevap kayıtların, yer imlerin, tüm çalışma sonuçların, devam eden çalışman ve tema tercihin yalnızca şu anda kullandığın cihaz ve tarayıcıda saklanır. Tarayıcı verilerini silersen kayıtlar kaybolabilir.</p></div><input class="toggle" id="remember" type="checkbox" aria-label="${rememberLabel}"${consent?' checked':''}></div>
     <div class="setting-row"><div><h3>${consent?'Bu cihazda saklama açık':'Yalnız bu oturumda çalışıyorsun'}</h3><p>Bu seçeneği kapatmak kalıcı kayıtları kaldırır; mevcut oturumdaki çalışman devam eder. Ortak cihazda yerel kayıtları başkaları görebilir. Uygulama diğer ziyaretçilere sonuçlarını göstermez.</p></div><span class="tag">${consent?'YEREL KAYIT':'OTURUM'}</span></div>
     <div class="setting-row"><div><h3>Kayıtları temizle</h3><p>Bu uygulamanın yerel kayıtları ve oturumdaki çözüm verileri silinir; yanlışlar, yer imleri ve sonuç geçmişi sıfırlanır.</p></div>${btn('Kayıtları temizle','clear','','secondary')}</div></section>
     <section class="lesson-section"><h2>Gizlilik bildirimi</h2><p>Uygulama cevaplarını, puanlarını veya yer imlerini herhangi bir merkezi API’ye göndermez. Uygulamada reklam, analiz pikseli, harici yazı tipi çağrısı ve canlı yapay zekâ bağlantısı yoktur.</p></section></div>`;}
@@ -1328,9 +1328,8 @@
       cardAnswers.clear();
       state=M.empty(D.version);
       courseProgress.set(activeCourse,state);
-      consent=false;
       run=null;
-      save(true,true);
+      save(true,!consent);
       render(false);
       toast('Çalışma kayıtları temizlendi.');
     })
@@ -1425,7 +1424,7 @@
   document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||coursePicker.open||document.getElementById('confirm-dialog').open)return;if(route==='run'&&run&&!run.finished&&/^[1-5]$/.test(e.key)){e.preventDefault();actions.answer(String(Number(e.key)-1));}});
   window.addEventListener('storage',event=>{
     if(event.key===window.SiteTheme.key){theme=window.SiteTheme.get();refreshChrome();}
-    if(event.key==='muskam-consent'&&event.newValue!=='yes'&&consent){
+    if(event.key==='muskam-consent'&&event.newValue==='no'&&consent){
       consent=false;
       knownRaw.clear();
       refreshChrome();
