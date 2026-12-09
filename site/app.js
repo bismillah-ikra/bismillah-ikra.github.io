@@ -36,9 +36,14 @@
       questions:[...oldQuestions,...set.questions]};
     extraQuestionSets.set(dinBilimExtraId,'Din-Bilim İlişkisi');
   }
+  // Batıda İslam'ın sınav dışındaki 94 sorusu Ek sorular listesinde ayrı set olarak durur.
+  const batidaExtraId='batida-islam-arastirmalari-ek';
+  if(datasets[batidaExtraId]?.questions.length)extraQuestionSets.set(batidaExtraId,'Batıda İslam Araştırmaları');
   const courseQuestions=dataset=>[...dataset.questions,...dataset.reinforcement];
   const inPreparation=()=>!!preparation&&activeCourse===defaultCourse;
   const listsExtras=id=>extraSetsByCourse.has(id)&&!prepExtraCourses.has(id);
+  // Ek sorusu Ek sorular listesinde ayrı set olan dersin Tüm sorular ve Sınav ekranında ek kaynak seçeneği gösterilmez.
+  const extraListedElsewhere=id=>[...extraQuestionSets.keys()].some(setId=>datasets[setId]?.parentCourse===id);
   // Bu derslerin ek soru seti Ek sorular yerine Sınava hazırlık sayfasında gösterilir.
   const prepExtraCourses=new Set(['ornek-hadis-metinleri']);
   const extraSetsByCourse=new Map();
@@ -747,20 +752,20 @@
   }
   function bank(){
     if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
-    const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions();
-    const label=dinExtra?'Ek Sorular':'Tüm Sorular';
+    const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions(),extraPage=inExtraQuestions();
+    const label=extraPage?'Ek Sorular':'Tüm Sorular';
     // Sınav soruları: kullanıcının verdiği dosya olduğu gibi indirilir.
     const examFile='./sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin';
     const sinav=sinavDosyalari.get(course);
     const downloads=inPreparation()?questionDownloads(course,'Din-Bilim İlişkisi - 250 Soru (sınav için)',
         'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not',
         {pdf:examFile+'.pdf',word:examFile+'.docx'}):
-      (sinav&&!dinExtra?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):'')+
+      extraPage&&!dinExtra?'':(sinav&&!dinExtra?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):'')+
       questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
         'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.');
     main.innerHTML=heading(courseTitle(),'Tüm sorular')+downloads+`
     <section class="bank-filters" id="bank-filters" aria-label="Soruları filtrele">
-    ${!inPreparation()&&!isExtraSet()?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${listsExtras(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
+    ${!inPreparation()&&!isExtraSet()&&!extraListedElsewhere(activeCourse)?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${listsExtras(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
     <label class="form-field bank-filter">Çözüm durumu
       <select id="bank-status">${[['','Tüm sorular'],['new','Henüz çözülmeyen'],['wrong','Son cevabı yanlış'],['saved','Kaydedilen']].map(([v,l])=>`<option value="${v}"${bankStatus===v?' selected':''}>${l}</option>`).join('')}</select>
     </label>
@@ -896,7 +901,7 @@
       (run?.type==='exam'?(run.finished?`<div class="notice exam-resume">Denemen tamamlandı. ${btn('Deneme sonucunu gör','result','','secondary')}</div>`:`<div class="notice exam-resume"><strong>Devam eden denemen var.</strong> Süreli denemede sayaç işlemeye devam eder. ${btn('Denemeye devam et','resume','','secondary')}</div>`):'')+
       `<form class="panel exam-setup" id="exam-form">
         <h2>Denemeni oluştur</h2>
-        ${inPreparation()||inExtraQuestions()?'':`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınava hazırlık soruları</label>`:''}</fieldset>`}
+        ${inPreparation()||inExtraQuestions()||extraListedElsewhere(activeCourse)?'':`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="exam-source" value="main"${examSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="exam-source" value="extra"${examSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${activeCourse==='ornek-hadis-metinleri'?`<label><input type="checkbox" name="exam-source" value="preparation"${examSources.has('preparation')?' checked':''}> Sınava hazırlık soruları</label>`:''}</fieldset>`}
         ${examSources.has('main')?(D.weekly?D.topicLabel?weekPicker('exam',examWeeks,'Tüm başlıkları dahil et',D.topics,'Başlık seç'):weekPicker('exam',examWeeks,'Tüm haftaları dahil et'):`<label class="form-field exam-field">${weekOrTopic}<select id="exam-topic">${topicOptions(examConfig.topic)}</select></label>`):''}
         ${examSources.has('extra')&&listsExtras(activeCourse)?weekPicker('exam-extra',examExtraTopics,'Tüm ek başlıkları dahil et',datasets[extraSetsByCourse.get(activeCourse)].topics,'Ek soru başlığı seç'):''}
         ${examSources.has('preparation')&&activeCourse==='ornek-hadis-metinleri'?weekPicker('exam-prep',examPrepWeeks,'Tüm hazırlık haftalarını dahil et',[...(window.EXAM_PREPARATION_WEEKS||[]).map(w=>({id:'prep:'+w.week,name:w.week+'. Hafta'})),...(datasets[extraSetsByCourse.get(activeCourse)]?.topics||[]).map(t=>({id:'extra:'+t.id,name:t.name}))],'Hazırlık haftası seç'):''}

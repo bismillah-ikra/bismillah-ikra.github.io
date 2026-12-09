@@ -1098,7 +1098,7 @@ test('Yanlış cevapta doğru ve yanlış etiketleriyle tek açıklama alanı a�
 });
 test('Ek sorular ayrı menü yerine tüm sorular filtresindedir',()=>{
   const h=harness(published,fakeStorage(),true);
-  for(const id of ['batida-islam-arastirmalari','guncel-fikhi-problemler','hadis','islam-ticaret-hukuku','kelam','klasik-ve-cagdas-islami-dini-akimlar','tefsir']){
+  for(const id of ['guncel-fikhi-problemler','hadis','islam-ticaret-hukuku','kelam','klasik-ve-cagdas-islami-dini-akimlar','tefsir']){
     h.nav('ders/'+id+'/academy');
     assert.doesNotMatch(h.node('nav').innerHTML,/<span>Ek sorular<\/span>/);
     h.nav('ders/'+id+'/bank');
@@ -1336,6 +1336,17 @@ test('Sınav hazırlığında 104 soru ve seçilen görünüm kayıtla korunur',
   const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};
   assert.ok(M.persist(storage,s,true));const saved=M.load(storage,D.version).state.examPreparation;
   assert.equal(saved.week,0);assert.equal(saved.answers['1-1'],'A');assert.equal(saved.answers['13-8'],'B');
+});
+test('Batıda İslam ek soruları Ek Sorular listesinde ayrı set olarak durur',()=>{
+  const h=harness(published,fakeStorage(),true,true);
+  h.nav('sorular/ek-sorular');
+  assert.match(h.html(),/Batıda İslam Araştırmaları/);
+  assert.match(h.html(),/Din-Bilim İlişkisi/);
+  h.nav('ders/batida-islam-arastirmalari/bank');
+  assert.doesNotMatch(h.html(),/value="extra"/);
+  h.nav('ders/batida-islam-arastirmalari-ek/bank');
+  assert.match(h.html(),/BATIDA İSLAM ARAŞTIRMALARI · EK SORULAR/);
+  assert.doesNotMatch(h.html(),/Sınav için bu sorulardan sorumluyuz\./);
 });
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 
