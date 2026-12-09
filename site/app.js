@@ -36,6 +36,8 @@
       questions:[...oldQuestions,...set.questions]};
     extraQuestionSets.set(dinBilimExtraId,'Din-Bilim İlişkisi');
   }
+  const batidaExtraId='batida-islam-arastirmalari';
+  if(datasets[batidaExtraId]?.questions.length)extraQuestionSets.set(batidaExtraId,'Batıda İslam Araştırmaları');
   const courseQuestions=dataset=>[...dataset.questions,...dataset.reinforcement];
   const inPreparation=()=>!!preparation&&activeCourse===defaultCourse;
   const listsExtras=id=>extraSetsByCourse.has(id)&&!prepExtraCourses.has(id);
@@ -288,7 +290,7 @@
     return extraCount?`${count} · ${extraCount} ek soru`:count;
   }
   const catalogId=()=>D.parentCourse??activeCourse;
-  const isExtraSet=()=>catalogId()!==activeCourse;
+  const isExtraSet=()=>catalogId()!==activeCourse||extraQuestionSets.has(activeCourse);
   const inExtraQuestions=()=>extraQuestionSets.has(activeCourse);
   const courseTitle=(showSet=true)=>esc(courseById.get(catalogId()).toLocaleUpperCase('tr-TR'))+
     (showSet&&isExtraSet()?' · EK SORULAR':'');
@@ -559,7 +561,7 @@
           <a class="secondary" href="#dersler/${archive}${id}">Ders dosyalarını aç</a></div>`;
       return;
     }
-    const cards=courses.filter(([id])=>extraCourseIds.has(id)===inExtras).map(([id,name])=>{
+    const cards=courses.filter(([id])=>!extraQuestionSets.has(id)&&extraCourseIds.has(id)===inExtras).map(([id,name])=>{
       return `<a class="course-card" href="#${coursePath(id)}">
         <div><h2>${esc(name)}</h2><span class="course-card-meta">${courseCount(id)}</span></div>
         <span class="course-card-arrow">${icon('arrow')}</span></a>`;
@@ -577,7 +579,7 @@
 
   function openCoursePicker(currentCourse=inExtraQuestions()?activeCourse:catalogId()){
     function courseGroup(title,extras){
-      const options=courses.filter(([id])=>extraCourseIds.has(id)===extras).map(([id,name])=>{
+      const options=courses.filter(([id])=>!extraQuestionSets.has(id)&&extraCourseIds.has(id)===extras).map(([id,name])=>{
         const label=`<span><strong>${esc(name)}</strong><small>${courseCount(id)}</small></span>`;
         const row=id===currentCourse
           ?`<span class="course-picker-option is-current" aria-current="true">${label}<span class="tag">Açık ders</span></span>`
@@ -615,7 +617,10 @@
       const title=isExtraSet()?'Ek sorular':'Haftalara göre sorular';
       const back=inExtraQuestions()?backLink('#sorular/ek-sorular','Ek sorulara dön'):isExtraSet()?backLink(practiceHref('academy',catalogId()),'Ana sorulara dön'):'';
       const groupLabel=D.topicLabel?'başlık':'hafta';
-      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
+      const batidaExtra=activeCourse===batidaExtraId;
+      const headingLabel=batidaExtra?'EK SORULAR':courseTitle(false);
+      const headingTitle=batidaExtra?courseById.get(batidaExtraId):title;
+      main.innerHTML=back+heading(headingLabel,headingTitle,`${D.questions.length} soru · ${D.topics.length} ${groupLabel}`)+studyControls()+weekCards();
       return;
     }
     main.innerHTML=heading('AKADEMİ','Konu anlatımları','Ders anlatımlarını oku ve pekiştirme sorularıyla çalış.')+studyControls()+`<div class="lesson-grid">${D.topics.map((t,i)=>`<section class="lesson-card"><div class="meta-line"><span class="eyebrow lesson-number">${lessonLabel(i)}</span><span class="tag">${D.questions.filter(q=>q.topic===t.id).length} soru</span></div><h2>${t.name}</h2><small>${t.subtitle}</small><p>${rich(t.summary)}</p><a class="secondary" href="${practiceHref('lesson/'+t.id)}">Konuyu öğren ${icon('arrow')}</a></section>`).join('')}</div>`;
@@ -718,7 +723,7 @@
   function bank(){
     if(!D.questions.length){main.innerHTML=emptyContent('TÜM SORULAR','Henüz soru eklenmedi','Yeni sorular burada listelenecek.');return;}
     const course=catalogId(),dinExtra=activeCourse===dinBilimExtraId&&inExtraQuestions();
-    const label=dinExtra?'Ek Sorular':'Tüm Sorular';
+    const label=inExtraQuestions()?'Ek Sorular':'Tüm Sorular';
     // Sınav soruları: kullanıcının verdiği "Din-Bilim İlişkisi - 250 Soru (sınav için)" dosyası olduğu gibi indirilir.
     const examFile='./sinav-sorulari/din-bilim-iliskisi-250-soru-sinav-icin';
     main.innerHTML=heading(courseTitle(),'Tüm sorular')+

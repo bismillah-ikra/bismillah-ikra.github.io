@@ -1097,7 +1097,7 @@ test('Yanlış cevapta doğru ve yanlış etiketleriyle tek açıklama alanı a�
 });
 test('Ek sorular ayrı menü yerine tüm sorular filtresindedir',()=>{
   const h=harness(published,fakeStorage(),true);
-  for(const id of ['batida-islam-arastirmalari','guncel-fikhi-problemler','hadis','islam-ticaret-hukuku','kelam','klasik-ve-cagdas-islami-dini-akimlar','tefsir']){
+  for(const id of ['guncel-fikhi-problemler','hadis','islam-ticaret-hukuku','kelam','klasik-ve-cagdas-islami-dini-akimlar','tefsir']){
     h.nav('ders/'+id+'/academy');
     assert.doesNotMatch(h.node('nav').innerHTML,/<span>Ek sorular<\/span>/);
     h.nav('ders/'+id+'/bank');
@@ -1134,7 +1134,8 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
       h.nav('ders/'+course.id+'/bank');
       assert.ok(h.html().includes('href="./soru-pdf/'+course.id+'.pdf"'),course.id);
       assert.ok(h.html().includes('href="./soru-word/'+course.id+'.docx"'),course.id);
-      assert.ok(h.html().includes(' - Tüm Sorular.docx">Word indir'),course.id);
+      const label=course.id==='batida-islam-arastirmalari'?'Ek Sorular':'Tüm Sorular';
+      assert.ok(h.html().includes(' - '+label+'.docx">Word indir'),course.id);
       assert.equal(fs.readFileSync(path.join('dist','soru-word',course.id+'.docx')).readUInt32LE(0),0x04034b50,course.id);
     }
     h.nav('ders/ornek-hadis-metinleri-ek/bank');
@@ -1289,6 +1290,32 @@ test('Sınav hazırlığında 104 soru ve seçilen görünüm kayıtla korunur',
   const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};
   assert.ok(M.persist(storage,s,true));const saved=M.load(storage,D.version).state.examPreparation;
   assert.equal(saved.week,0);assert.equal(saved.answers['1-1'],'A');assert.equal(saved.answers['13-8'],'B');
+});
+test('Batıda İslam soruları Ek Sorular bölümünde kayıtlarıyla korunur',()=>{
+  const storage=fakeStorage(),base=harness(published,storage,true,true);
+  const course='batida-islam-arastirmalari',set=base.window.PAYLASIM_COURSE_DATA[course];
+  const first=set.questions[0],previous=M.empty(set.version);
+  M.record(previous,first,first.correct,1);
+  previous.bookmarks=[first.id];
+  previous.activeRun=M.createRun('exam',[first.id],0);
+  M.persist(storage,previous,true,'muskam-progress:'+course);
+  const h=harness(published,storage,true,true);
+  h.nav('sorular');
+  assert.doesNotMatch(h.html(),/<h2>Batıda İslam Araştırmaları<\/h2>/);
+  h.nav('sorular/ek-sorular');
+  assert.match(h.html(),/Batıda İslam Araştırmaları/);
+  assert.match(h.html(),/Din-Bilim İlişkisi/);
+  assert.ok(h.html().includes(`${set.questions.length} soru`));
+  const route='ders/'+course+'/';
+  h.nav(route+'academy');
+  assert.match(h.html(),/Ek sorular/);
+  assert.match(h.html(),/<h1[^>]*>Batıda İslam Araştırmaları<\/h1>/);
+  assert.equal(h.app.getState().records[first.id].lastCorrect,true);
+  assert.ok(h.app.getState().bookmarks.includes(first.id));
+  assert.equal(h.app.getRun().ids[0],first.id);
+  h.nav(route+'bank');
+  assert.match(h.html(),/Ek Sorular/);
+  assert.ok(h.html().includes('./soru-pdf/batida-islam-arastirmalari.pdf'));
 });
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 

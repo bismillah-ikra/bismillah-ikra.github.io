@@ -19,6 +19,9 @@ const data = global.PaylasimCatalog.courses.map(([id, name]) => {
     { name: 'Önceki haftalık sorular', topics: main.topics, questions: main.questions },
     ...extraSets.map(set => ({ name: 'Ek soru setleri', topics: set.topics, questions: set.questions }))
   ] };
+  if (id === 'batida-islam-arastirmalari') return { id, name: name + ' - Ek Sorular', sets: [
+    { name: 'Ek sorular', topics: main.topics, questions: main.questions }
+  ] };
   // Örnek Hadis'in Sayılar seti sitede Sınava hazırlık bölümünde yer alır.
   const extraName = id === 'ornek-hadis-metinleri' ? 'Sınava hazırlık' : 'Ek sorular';
   return { id, name, sets: [
