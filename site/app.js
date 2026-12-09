@@ -135,6 +135,7 @@
   function loadStored(id,key){
     const restored=M.load(storage,datasets[id].version,key);
     if(choiceOrderVersions.get(id)===restored.previousVersion)M.migrateChoiceOrder(restored.state,courseQuestions(datasets[id]));
+    M.migrateReplacedQuestions(restored.state,courseQuestions(datasets[id]));
     return restored;
   }
   // Sınav dışında kalan sorular Ek sorular setine taşınır; kayıtları da birlikte taşınır.
