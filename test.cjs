@@ -556,7 +556,7 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,11);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,2218);
+  assert.equal(counts,2239);
   for(const id of ['din-bilim-iliskisi','batida-islam-arastirmalari','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,20,id);
     assert.ok(data[id].topics.some(topic=>topic.id==='hafta-14'),id);
@@ -575,6 +575,18 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
       assert.doesNotMatch([question.stem, ...options, question.explanation].join(' '),/<\/?bdi\b/i,question.id);
     }
   }
+});
+test('Hadis 8–11. hafta soruları haftalara ve cevaplara bağlıdır',()=>{
+  const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA.hadis;
+  for(const week of [8,9,10,11]){
+    assert.ok(data.topics.some(topic=>topic.id===`hafta-${week}`));
+    const questions=data.questions.filter(question=>question.topic===`hafta-${week}`);
+    assert.equal(questions.length,20);
+    assert.deepEqual(Array.from(questions,question=>question.number),Array.from({length:20},(_,index)=>index+1));
+    assert.ok(questions.every(question=>question.options.length===4&&question.correct>=0&&question.correct<4&&question.explanation));
+  }
+  const clarification=data.questions.find(question=>question.topic==='hafta-8'&&question.number===9);
+  assert.match(clarification.stem,/Enes’in ev halkı/);
 });
 test('Yeni ders haftaları özgün cevaplarıyla arşivde ve çalışmada bulunur',()=>{
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
@@ -671,7 +683,7 @@ test('10. hafta dört derste çözülebilir',()=>{
 test('Eklenen dört haftanın soruları listelenir ve cevaplanır',()=>{
   const h=harness(published,fakeStorage(),true),sets=h.window.PAYLASIM_COURSE_DATA;
   for(const [slug,week,count] of [
-    ['hadis',8,19],['kelam',9,17],['islam-ticaret-hukuku',10,19],['klasik-ve-cagdas-islami-dini-akimlar',10,17]
+    ['hadis',8,20],['kelam',9,17],['islam-ticaret-hukuku',10,19],['klasik-ve-cagdas-islami-dini-akimlar',10,17]
   ]){
     const questions=sets[slug].questions.filter(q=>q.topic===`hafta-${week}`);
     assert.equal(questions.length,count,slug);
