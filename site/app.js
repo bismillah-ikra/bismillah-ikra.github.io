@@ -760,7 +760,7 @@
     const downloads=inPreparation()?questionDownloads(course,'Din-Bilim İlişkisi - 250 Soru (sınav için)',
         'Sınav için bu 250 sorudan sorumluyuz.','Soruların tamamını cevap anahtarı ve açıklamalarıyla indirebilirsin.','Not',
         {pdf:examFile+'.pdf',word:examFile+'.docx'}):
-      extraPage&&!dinExtra?'':(sinav&&!dinExtra?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):'')+
+      extraPage&&!dinExtra?'':sinav&&!dinExtra?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):
       questionDownloads(dinExtra?'din-bilim-iliskisi-ek-sorular':course,courseById.get(course)+' - '+label,
         'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.');
     main.innerHTML=heading(courseTitle(),'Tüm sorular')+downloads+`

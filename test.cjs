@@ -1133,9 +1133,15 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
       assert.equal(course.sets.length,extras.length+1,course.id);
       extras.forEach((set,i)=>assert.deepEqual(course.sets[i+1].questions.map(q=>q.id),Array.from(set.questions,q=>q.id)));
       h.nav('ders/'+course.id+'/bank');
-      assert.ok(h.html().includes('href="./soru-pdf/'+course.id+'.pdf"'),course.id);
-      assert.ok(h.html().includes('href="./soru-word/'+course.id+'.docx"'),course.id);
-      assert.ok(h.html().includes(' - Tüm Sorular.docx">Word indir'),course.id);
+      if(course.id==='batida-islam-arastirmalari'){
+        // Sınav dosyası olan derslerde yalnız sınav dosyası gösterilir.
+        assert.ok(h.html().includes('href="./sinav-sorulari/batida-islam-arastirmalari-sinav.docx"'),course.id);
+        assert.doesNotMatch(h.html(),/Tüm sorular bir arada/);
+      }else{
+        assert.ok(h.html().includes('href="./soru-pdf/'+course.id+'.pdf"'),course.id);
+        assert.ok(h.html().includes('href="./soru-word/'+course.id+'.docx"'),course.id);
+        assert.ok(h.html().includes(' - Tüm Sorular.docx">Word indir'),course.id);
+      }
       assert.equal(fs.readFileSync(path.join('dist','soru-word',course.id+'.docx')).readUInt32LE(0),0x04034b50,course.id);
     }
     h.nav('ders/ornek-hadis-metinleri-ek/bank');
