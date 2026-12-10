@@ -1341,6 +1341,7 @@ test('Denemede hazırlık haftaları seçilir, yeniden yüklenir ve değerlendir
 test('Sınav hazırlığında 116 soru ve seçilen görünüm kayıtla korunur',()=>{
   const context={window:{}};vm.runInNewContext(fs.readFileSync('dist/exam-preparation-data.js','utf8'),context);
   const weeks=context.window.EXAM_PREPARATION_WEEKS;
+  assert.match(context.window.EXAM_PREPARATION_WORD_URL,/^https:\/\/github\.com\/bismillah-ikra\/bismillah-ikra\.github\.io\/releases\/download\/ders-word-ornek-hadis-metinleri\/ornek-hadis-metinleri-sinav-sorulari-[a-f0-9]{16}\.docx$/);
   assert.equal(weeks.length,14);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),116);assert.equal(weeks[13].questions.length,12);
   for(const week of weeks)for(const q of week.questions){assert.equal(q.choices.length,4);assert.ok('ABCD'.includes(q.key));}
   const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};

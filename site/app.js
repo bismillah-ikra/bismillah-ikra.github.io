@@ -994,7 +994,7 @@
     const viewer='./dersler/pdf.html?file='+encodeURIComponent(pdf)+'&back='+encodeURIComponent('#ders/ornek-hadis-metinleri/sinav-hazirligi');
     main.innerHTML=heading('', 'Sınava hazırlık')+`<section class="panel prep-toolbar">
       <div><label for="prep-week"><strong>Hafta seç</strong></label><select id="prep-week"><option value="0"${all?' selected':''}>Tüm sorular</option>${weeks.map(w=>`<option value="${w.week}"${!all&&!showNumbers&&w.week===week.week?' selected':''}>${w.week}. Hafta</option>`).join('')}${numbers.length?`<option value="${numbersWeek}"${showNumbers?' selected':''}>Sayılar</option>`:''}</select></div>
-      <div class="prep-downloads"><a class="secondary" href="${viewer}">PDF aç</a><a class="secondary" href="${pdf}" download>PDF indir</a><a class="secondary" href="${word}" download>Word indir</a></div>
+      <div class="prep-downloads"><a class="secondary" href="${viewer}">PDF aç</a><a class="secondary" href="${pdf}" download>PDF indir</a><a class="secondary" href="${esc(window.EXAM_PREPARATION_WORD_URL||word)}" download>Word indir</a></div>
         <details class="exam-format">
           <summary>Sınav nasıl olacak? </summary>
           <div class="exam-format-content">

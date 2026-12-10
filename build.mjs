@@ -17,6 +17,12 @@ try {
   await rm(wordOutput, { recursive: true, force: true });
   await mkdir(wordOutput, { recursive: true });
   await buildLessonArchive(root, staging, wordOutput);
+  // Sınav hazırlığının Word dosyası da release varlığıdır; adresini soru verisine yaz.
+  const { files: lessonFiles } = JSON.parse(await readFile(join(staging, 'dersler', 'files.json'), 'utf8'));
+  const prepWord = lessonFiles.find(file => file.course === 'ornek-hadis-metinleri' && file.folder === 'sinav-hazirligi' && file.wordUrl);
+  if (!prepWord) throw new Error('Sınav hazırlığı Word dosyası bulunamadı.');
+  const prepData = join(staging, 'exam-preparation-data.js');
+  await writeFile(prepData, (await readFile(prepData, 'utf8')).trimEnd() + '\nwindow.EXAM_PREPARATION_WORD_URL = ' + JSON.stringify(prepWord.wordUrl) + ';\n');
   execFileSync(process.execPath, [
     join(root, 'tools/build-question-pdfs.mjs'), join(staging, 'soru-pdf'), join(staging, 'soru-word')
   ], { stdio: 'inherit' });
