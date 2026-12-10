@@ -1004,7 +1004,7 @@
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
               <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
             </ul>
-            <p><strong>14. derste sınavda sorulacak şeyler şu şekilde belirtildi:</strong></p>
+            <p><strong>14. derste yapılan açıklamaya göre:</strong></p>
             <ul>
               <li><strong>Kısa cümlenin tercümesi.</strong> Hadisten kısa ve öz bir cümle verilecek ve “Bu cümlenin Türkçe tercümesi aşağıdakilerden hangisidir?” diye sorulacak. Hocanın ifadesine göre soruların yarısı bu türden olacak.</li>
               <li><strong>Tertibe dikkat.</strong> Doğru şık, Arapçadaki kelime ve cümle sırasını korur. <bdi lang="ar" dir="rtl">رُفِعَتِ الْأَقْلَامُ وَجَفَّتِ الصُّحُفُ</bdi> “Kalemler kaldırıldı ve sayfalar kurudu” demektir. “Sayfalar kurudu ve kalemler kaldırıldı” şıkkı yarı doğrudur ama sıra bozulduğu için cevap değildir. “Kalemler yazmaz oldu ve sayfalar dürüldü” de istenen cevap değildir. Hocanın verdiği diğer örnekte <bdi lang="ar" dir="rtl">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ</bdi> ibaresinde Allah önce, melekler sonra gelir. “Melekler ve Allah…” diye başlayan şık yanlıştır.</li>
