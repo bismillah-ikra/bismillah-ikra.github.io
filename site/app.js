@@ -962,6 +962,7 @@
     <div class="setting-row"><div><h3>${consent?'Bu cihazda saklama açık':'Yalnız bu oturumda çalışıyorsun'}</h3><p>Bu seçeneği kapatmak kalıcı kayıtları kaldırır; mevcut oturumdaki çalışman devam eder. Ortak cihazda yerel kayıtları başkaları görebilir. Uygulama diğer ziyaretçilere sonuçlarını göstermez.</p></div><span class="tag">${consent?'YEREL KAYIT':'OTURUM'}</span></div>
     <div class="setting-row"><div><h3>Kayıtları temizle</h3><p>Bu uygulamanın yerel kayıtları ve oturumdaki çözüm verileri silinir; yanlışlar, yer imleri ve sonuç geçmişi sıfırlanır.</p></div>${btn('Kayıtları temizle','clear','','secondary')}</div></section>
     <section class="lesson-section"><h2>Gizlilik bildirimi</h2><p>Uygulama cevaplarını, puanlarını veya yer imlerini herhangi bir merkezi API’ye göndermez. Uygulamada reklam, analiz pikseli, harici yazı tipi çağrısı ve canlı yapay zekâ bağlantısı yoktur.</p></section></div>`;}
+  function prepLastWeek(){return (window.EXAM_PREPARATION_WEEKS||[]).length+1;}
   function prepState(){
     if(!state.examPreparation)state.examPreparation={week:1,answers:{}};
     return state.examPreparation;
@@ -1002,6 +1003,15 @@
               <li><strong>Çeviri ağırlıklı.</strong> Birbirine yakın şıklar arasından Arapça ibarenin kelime dizilişine ve anlamına uygun Türkçeyi seçin. Hocanın verdiği örnekte <bdi lang="ar" dir="rtl">الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى</bdi> ifadesi “Üstteki el alttaki elden hayırlıdır” anlamına gelir.</li>
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">السَّادِسُ وَالْعِشْرُونَ</bdi> “yirmi altıncı” demektir.</li>
               <li><strong>Râvi adları ve kaynak ibareleri.</strong> Câbir b. Abdullah gibi râvi adlarını tanıyın ve Dârimî ile Dârekutnî gibi kaynak adlarını ayırt edin. <bdi lang="ar" dir="rtl">رَوَاهُ مُسْلِمٌ</bdi> ibaresi “Müslim rivayet etti” demektir.</li>
+            </ul>
+            <p><strong>14. derste sınavda sorulacak şeyler şu şekilde belirtildi:</strong></p>
+            <ul>
+              <li><strong>Kısa cümlenin tercümesi.</strong> Hadisten kısa ve öz bir cümle verilecek ve “Bu cümlenin Türkçe tercümesi aşağıdakilerden hangisidir?” diye sorulacak. Hocanın ifadesine göre soruların yarısı bu türden olacak.</li>
+              <li><strong>Tertibe dikkat.</strong> Doğru şık, Arapçadaki kelime ve cümle sırasını korur. <bdi lang="ar" dir="rtl">رُفِعَتِ الْأَقْلَامُ وَجَفَّتِ الصُّحُفُ</bdi> “Kalemler kaldırıldı ve sayfalar kurudu” demektir. “Sayfalar kurudu ve kalemler kaldırıldı” şıkkı yarı doğrudur ama sıra bozulduğu için cevap değildir. “Kalemler yazmaz oldu ve sayfalar dürüldü” de istenen cevap değildir. Hocanın verdiği diğer örnekte <bdi lang="ar" dir="rtl">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ</bdi> ibaresinde Allah önce, melekler sonra gelir. “Melekler ve Allah…” diye başlayan şık yanlıştır.</li>
+              <li><strong>Kaynak ve hüküm ibaresi.</strong> <bdi lang="ar" dir="rtl">رَوَاهُ التِّرْمِذِيُّ وَقَالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ</bdi> “Tirmizî rivayet etti ve ‘hasen sahih bir hadistir’ dedi” demektir. “Sahih hasen” diyen şık hatalıdır: önce hasen, sonra sahih gelir. Tirmizî yerine Dârekutnî, Dârekutnî yerine Tirmizî yazan şıklar da yanlıştır.</li>
+              <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">التَّاسِعُ وَالْعِشْرُونَ</bdi> için 27, 28, 29 ve 30 gibi yakın şıklar verilebilir; doğrusu “yirmi dokuzuncu”dur. Bunun için 1’den 10’a kadar sıra sayılarını iyi bilin: <bdi lang="ar" dir="rtl">الْأَوَّلُ، الثَّانِي، الثَّالِثُ … الْعَاشِرُ</bdi>. Bu sayılardan sonra gelen <bdi lang="ar" dir="rtl">عَشَرَ</bdi> 11–19 arasını, <bdi lang="ar" dir="rtl">وَالْعِشْرُونَ</bdi> ise 21–29 arasını gösterir.</li>
+              <li><strong>Ezber sorusu yok.</strong> “Bu hadisi hangi râvi, hangi sahâbî rivayet etti?” gibi ezbere dayanan bir soru sorulmayacak. Verilen metindeki kelime veya ibarenin anlamı sorulacak.</li>
+              <li><strong>Çalışma tavsiyesi.</strong> Hoca, hadislerin “sehl-i mümteni” olduğunu, ağır bir ezber yüküne gerek bulunmadığını söyledi. Derste yapılan tertibe uygun tercümeyi ve kısa, öz ifadeleri kavrayan öğrenci dört şıktan doğru olanı bulabilir.</li>
             </ul>
           </div>
         </details>
@@ -1321,7 +1331,7 @@
       prep.answers[week.week+'-'+number]=letter;save();const element=document.getElementById('prep-question-'+weekNum+'-'+number);if(element)element.outerHTML=prepCard(q,week.week);
     },
     'prep-retry':(id)=>{const [weekNum,number]=id.split('/'),prep=prepState(),week=(window.EXAM_PREPARATION_WEEKS||[]).find(w=>w.week===Number(weekNum)),q=week?.questions.find(item=>item.number===Number(number));if(!q)return;delete prep.answers[week.week+'-'+number];save();const element=document.getElementById('prep-question-'+weekNum+'-'+number);if(element)element.outerHTML=prepCard(q,week.week);document.querySelector('#prep-question-'+weekNum+'-'+number+' .option')?.focus();},
-    'prep-week':(id)=>{const week=Number(id);if(!Number.isInteger(week)||week<1||week>14)return;prepState().week=week;save();sinavHazirligi();main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});},
+    'prep-week':(id)=>{const week=Number(id);if(!Number.isInteger(week)||week<1||week>prepLastWeek())return;prepState().week=week;save();sinavHazirligi();main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});},
     theme:()=>{theme=theme==='dark'?'light':'dark';window.SiteTheme.set(theme);save(true);},
     clear:()=>confirm('Tüm çalışma kayıtlarını temizle?','Tüm derslerdeki cevapların, yer imlerin ve sonuç geçmişin bu oturumdan ve bu tarayıcıdan kaldırılacak.',()=>{
       courseProgress.clear();
@@ -1366,7 +1376,7 @@
   document.addEventListener('input',e=>readExamInput(e.target));
   document.addEventListener('change',e=>{
     const el=e.target;
-    if(el.id==='prep-week'){const week=Number(el.value);if(Number.isInteger(week)&&week>=0&&week<=14){prepState().week=week;save();sinavHazirligi();document.getElementById('prep-week')?.focus();}}
+    if(el.id==='prep-week'){const week=Number(el.value);if(Number.isInteger(week)&&week>=0&&week<=prepLastWeek()){prepState().week=week;save();sinavHazirligi();document.getElementById('prep-week')?.focus();}}
     else if(el.id==='bank-status'){
       bankStatus=el.value;
       bankResults();

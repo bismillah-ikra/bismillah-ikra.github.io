@@ -1030,8 +1030,8 @@ test('Örnek Hadis sayılar ek seti başlık, cevap ve kayıtlarla çalışır',
   assert.match(reopened.node('bank-results').innerHTML,/256 soru listeleniyor/);
   reopened.nav('ders/ornek-hadis-metinleri/sinav-hazirligi');
   assert.match(reopened.html(),/<h1>Sınava hazırlık<\/h1>/);
-  assert.match(reopened.html(),/<option value="14">Sayılar<\/option>/);
-  reopened.events.change({target:{id:'prep-week',value:'14'}});
+  assert.match(reopened.html(),/<option value="15">Sayılar<\/option>/);
+  reopened.events.change({target:{id:'prep-week',value:'15'}});
   assert.match(reopened.html(),/<h2>Sayılar<\/h2><span>27 soru<\/span>/);
   assert.equal((reopened.html().match(/class="bank-item"/g)||[]).length,27);
   assert.doesNotMatch(reopened.html(),/<span class="tag">Ek sorular<\/span>/);
@@ -1041,7 +1041,7 @@ test('Örnek Hadis sayılar ek seti başlık, cevap ve kayıtlarla çalışır',
   assert.equal(JSON.parse(storage.getItem('muskam-progress:ornek-hadis-metinleri-ek')).records[sayi.id].lastCorrect,true);
   const third=harness(published,storage,true);
   third.nav('ders/ornek-hadis-metinleri/sinav-hazirligi');
-  assert.equal(third.app.getState().examPreparation.week,14);
+  assert.equal(third.app.getState().examPreparation.week,15);
   assert.match(third.html(),/<h2>Sayılar<\/h2>/);
   third.nav('ders/ornek-hadis-metinleri/exam');
   third.events.change({target:{name:'exam-source',value:'main',checked:false}});
@@ -1338,10 +1338,10 @@ test('Denemede hazırlık haftaları seçilir, yeniden yüklenir ve değerlendir
   assert.equal(history.correct,Number(q.key==='A'));assert.equal(history.wrong,Number(q.key!=='A'));
   reopened.app.actions.review();reopened.flush();assert.match(reopened.html(),/Doğru cevap/);
 });
-test('Sınav hazırlığında 104 soru ve seçilen görünüm kayıtla korunur',()=>{
+test('Sınav hazırlığında 116 soru ve seçilen görünüm kayıtla korunur',()=>{
   const context={window:{}};vm.runInNewContext(fs.readFileSync('dist/exam-preparation-data.js','utf8'),context);
   const weeks=context.window.EXAM_PREPARATION_WEEKS;
-  assert.equal(weeks.length,13);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),104);
+  assert.equal(weeks.length,14);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),116);assert.equal(weeks[13].questions.length,12);
   for(const week of weeks)for(const q of week.questions){assert.equal(q.choices.length,4);assert.ok('ABCD'.includes(q.key));}
   const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};
   assert.ok(M.persist(storage,s,true));const saved=M.load(storage,D.version).state.examPreparation;

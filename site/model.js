@@ -127,7 +127,7 @@
       if(Array.isArray(parsed.history))state.history=parsed.history;
       if(parsed.examPreparation && typeof parsed.examPreparation==='object' && !Array.isArray(parsed.examPreparation)) {
         const prep=parsed.examPreparation;
-        state.examPreparation={week:Number.isInteger(prep.week)&&prep.week>=0&&prep.week<=14?prep.week:1,answers:prep.answers&&typeof prep.answers==='object'&&!Array.isArray(prep.answers)?prep.answers:{}};
+        state.examPreparation={week:Number.isInteger(prep.week)&&prep.week>=0&&prep.week<=99?prep.week:1,answers:prep.answers&&typeof prep.answers==='object'&&!Array.isArray(prep.answers)?prep.answers:{}};
       }
       if(parsed.activeRun&&typeof parsed.activeRun==='object'&&!Array.isArray(parsed.activeRun))state.activeRun=parsed.activeRun;
       if(['run','list'].includes(parsed.studyPosition?.kind)&&typeof parsed.studyPosition.id==='string')state.studyPosition={kind:parsed.studyPosition.kind,id:parsed.studyPosition.id};
