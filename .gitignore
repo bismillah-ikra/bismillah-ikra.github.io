@@ -7,3 +7,4 @@ node_modules/
 qa-output/
 /dist/
 /.dist-*/
+/.word-release-assets/

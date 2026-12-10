@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import { courses, folders } from '../site/dersler/catalog.mjs';
 import { buildWord } from '../word-archive.mjs';
 
-export async function buildLessonArchive(root, output) {
+export async function buildLessonArchive(root, output, wordOutput) {
   const wordDirectory = join(root, 'word-archive');
   const wordManifest = JSON.parse(await readFile(join(wordDirectory, 'manifest.json'), 'utf8'));
   const files = [];
+  const assets = [];
+  const releaseRoot = 'https://github.com/bismillah-ikra/bismillah-ikra.github.io/releases/download/';
 
   for (const [course] of courses) {
     for (const folder of Object.keys(folders)) {
@@ -36,10 +38,17 @@ export async function buildLessonArchive(root, output) {
         };
         const word = wordManifest[`${course}/${folder}/${filename}`];
         if (word) {
-          const wordFilename = filename.replace(/\.pdf$/i, '.docx');
-          await writeFile(join(destination, wordFilename), await buildWord(word.entries, join(wordDirectory, 'parts')));
-          const wordVersion = createHash('sha256').update(JSON.stringify(word.entries)).digest('hex').slice(0, 16);
-          record.wordUrl = urlPrefix + encodeURIComponent(wordFilename) + '?v=' + wordVersion;
+          const data = await buildWord(word.entries, join(wordDirectory, 'parts'));
+          const hash = createHash('sha256').update(data).digest('hex');
+          const tag = 'ders-word-' + course;
+          const label = filename.replace(/^[a-f0-9-]{36}-/i, '').replace(/\.pdf$/i, '')
+            .replace(/İ/g, 'I').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+          const assetName = `${label}-${hash.slice(0, 16)}.docx`;
+          await mkdir(join(wordOutput, tag), { recursive: true });
+          await writeFile(join(wordOutput, tag, assetName), data);
+          assets.push({ tag, name: assetName, sha256: hash, size: data.length });
+          record.wordUrl = releaseRoot + tag + '/' + encodeURIComponent(assetName);
           record.wordName = word.name;
         }
         const testFilename = filename.replace(/\.pdf$/i, '.html');
@@ -56,5 +65,6 @@ export async function buildLessonArchive(root, output) {
   }
 
   await writeFile(join(output, 'dersler', 'files.json'), JSON.stringify({ files }));
+  await writeFile(join(wordOutput, 'assets.json'), JSON.stringify(assets));
   console.log(`Ders arşivi: ${files.length} PDF, ${files.filter(file => file.wordUrl).length} Word dosyası.`);
 }
