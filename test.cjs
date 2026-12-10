@@ -1338,11 +1338,11 @@ test('Denemede hazırlık haftaları seçilir, yeniden yüklenir ve değerlendir
   assert.equal(history.correct,Number(q.key==='A'));assert.equal(history.wrong,Number(q.key!=='A'));
   reopened.app.actions.review();reopened.flush();assert.match(reopened.html(),/Doğru cevap/);
 });
-test('Sınav hazırlığında 116 soru ve seçilen görünüm kayıtla korunur',()=>{
+test('Sınav hazırlığında 280 soru ve seçilen görünüm kayıtla korunur',()=>{
   const context={window:{}};vm.runInNewContext(fs.readFileSync('dist/exam-preparation-data.js','utf8'),context);
   const weeks=context.window.EXAM_PREPARATION_WEEKS;
   assert.match(context.window.EXAM_PREPARATION_WORD_URL,/^https:\/\/github\.com\/bismillah-ikra\/bismillah-ikra\.github\.io\/releases\/download\/ders-word-ornek-hadis-metinleri\/ornek-hadis-metinleri-sinav-sorulari-[a-f0-9]{16}\.docx$/);
-  assert.equal(weeks.length,14);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),116);assert.equal(weeks[13].questions.length,12);
+  assert.equal(weeks.length,14);assert.equal(weeks.reduce((n,w)=>n+w.questions.length,0),280);assert.ok(weeks.every(w=>w.questions.length===20));
   for(const week of weeks)for(const q of week.questions){assert.equal(q.choices.length,4);assert.ok('ABCD'.includes(q.key));}
   const storage=fakeStorage(),s=M.empty(D.version);s.examPreparation={week:0,answers:{'1-1':'A','13-8':'B'}};
   assert.ok(M.persist(storage,s,true));const saved=M.load(storage,D.version).state.examPreparation;

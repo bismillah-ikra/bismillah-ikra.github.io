@@ -1011,7 +1011,6 @@
               <li><strong>Kaynak ve hüküm ibaresi.</strong> <bdi lang="ar" dir="rtl">رَوَاهُ التِّرْمِذِيُّ وَقَالَ: حَدِيثٌ حَسَنٌ صَحِيحٌ</bdi> “Tirmizî rivayet etti ve ‘hasen sahih bir hadistir’ dedi” demektir. “Sahih hasen” diyen şık hatalıdır: önce hasen, sonra sahih gelir. Tirmizî yerine Dârekutnî, Dârekutnî yerine Tirmizî yazan şıklar da yanlıştır.</li>
               <li><strong>Sıra sayıları.</strong> Örneğin <bdi lang="ar" dir="rtl">التَّاسِعُ وَالْعِشْرُونَ</bdi> için 27, 28, 29 ve 30 gibi yakın şıklar verilebilir; doğrusu “yirmi dokuzuncu”dur. Bunun için 1’den 10’a kadar sıra sayılarını iyi bilin: <bdi lang="ar" dir="rtl">الْأَوَّلُ، الثَّانِي، الثَّالِثُ … الْعَاشِرُ</bdi>. Bu sayılardan sonra gelen <bdi lang="ar" dir="rtl">عَشَرَ</bdi> 11–19 arasını, <bdi lang="ar" dir="rtl">وَالْعِشْرُونَ</bdi> ise 21–29 arasını gösterir.</li>
               <li><strong>Ezber sorusu yok.</strong> “Bu hadisi hangi râvi, hangi sahâbî rivayet etti?” gibi ezbere dayanan bir soru sorulmayacak. Verilen metindeki kelime veya ibarenin anlamı sorulacak.</li>
-              <li><strong>Çalışma tavsiyesi.</strong> Hoca, hadislerin “sehl-i mümteni” olduğunu, ağır bir ezber yüküne gerek bulunmadığını söyledi. Derste yapılan tertibe uygun tercümeyi ve kısa, öz ifadeleri kavrayan öğrenci dört şıktan doğru olanı bulabilir.</li>
             </ul>
           </div>
         </details>
