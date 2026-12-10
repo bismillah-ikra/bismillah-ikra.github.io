@@ -570,7 +570,7 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,12);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,2267);
+  assert.equal(counts,2307);
   for(const id of ['din-bilim-iliskisi','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,20,id);
     assert.ok(data[id].topics.some(topic=>topic.id==='hafta-14'),id);
@@ -766,7 +766,7 @@ test('Ana ve ek soru havuzları ile çözüm kayıtları ayrıdır',()=>{
   reloaded.nav(four+'analysis');
   assert.equal(reloaded.app.getState().history.length,1);
   reloaded.nav('sorular/kelam');
-  assert.match(reloaded.html(),/191 soru · 11 hafta/);
+  assert.match(reloaded.html(),/211 soru · 12 hafta/);
   assert.equal(reloaded.node('current-course-name').textContent,'Kelam');
   assert.equal(reloaded.node('extra-question-nav').hidden,true);
   reloaded.events.change({target:{id:'remember',checked:false}});
@@ -1065,7 +1065,7 @@ test('Tüm sorular menüsü ana ve ek soruların toplamını gösterir',()=>{
   h.events.change({target:{name:'bank-source',value:'extra',checked:true}});
   assert.match(h.node('bank-results').innerHTML,/592 soru listeleniyor/);
   h.nav('ders/kelam/academy');
-  assert.equal(navCount(),191);
+  assert.equal(navCount(),211);
   h.nav('ders/ornek-hadis-metinleri-ek/academy');
   assert.equal(navCount(),256);
 });
@@ -1381,6 +1381,24 @@ test('İşaretlenen soruları yalnız bu derste temizler, cevap kayıtlarını k
   const reopened=harness(published,storage,true);
   assert.equal(reopened.app.getState().bookmarks.length,0);
   assert.ok(reopened.app.getState().records[q1.id]);
+});
+test('Tefsir ve Kelam 13. hafta soruları ve ders dosyaları doğru bölümlerdedir',()=>{
+  const h=harness(published,fakeStorage(),true,true),sets=h.window.PAYLASIM_COURSE_DATA;
+  const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
+  for(const id of ['tefsir','kelam']){
+    const questions=sets[id].questions.filter(question=>question.topic==='hafta-13');
+    assert.equal(questions.length,20,id);
+    assert.equal(sets[id].topics.filter(topic=>topic.id==='hafta-13').length,1,id);
+    assert.deepEqual(Array.from(questions,q=>q.number),Array.from({length:20},(_,i)=>i+1),id);
+    assert.ok(questions.every(q=>q.options.length===4&&q.correct>=0&&q.correct<4&&q.explanation),id);
+    for(const folder of ['ders-notlari','calisma-dosyalari']){
+      const file=files.find(item=>item.course===id&&item.folder===folder&&item.name.startsWith('13.'));
+      assert.ok(file?.url&&file.wordUrl&&!file.testUrl,id+' '+folder);
+    }
+    h.nav(`ders/${id}/lesson/hafta-13`);
+    assert.match(h.html(),/13\. Hafta/);
+    assert.ok(h.html().includes(questions[0].stem));
+  }
 });
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 
