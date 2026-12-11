@@ -609,11 +609,12 @@
   }
 
   function openCoursePicker(currentCourse=inExtraQuestions()?activeCourse:catalogId()){
+    if(coursePicker.open)return;
     function courseGroup(title,extras){
       const options=courses.filter(([id])=>extraCourseIds.has(id)===extras).map(([id,name])=>{
         const label=`<span><strong>${esc(name)}</strong><small>${courseCount(id)}</small></span>`;
         const row=id===currentCourse
-          ?`<span class="course-picker-option is-current" aria-current="true">${label}<span class="tag">Açık ders</span></span>`
+          ?`<button type="button" class="course-picker-option is-current" aria-current="true" data-picker-current>${label}<span class="tag">Açık ders</span></button>`
           :`<a class="course-picker-option" href="#${coursePath(id)}">${label}${icon('arrow')}</a>`;
         return `<li>${row}</li>`;
       }).join('');
@@ -621,11 +622,12 @@
     }
     const extraOptions=[...extraQuestionSets].map(([id,name])=>{
       const label=`<span><strong>${esc(name)}</strong><small>${datasets[id].questions.length} soru</small></span>`;
-      return `<li>${id===currentCourse?`<span class="course-picker-option is-current" aria-current="true">${label}<span class="tag">Açık</span></span>`
+      return `<li>${id===currentCourse?`<button type="button" class="course-picker-option is-current" aria-current="true" data-picker-current>${label}<span class="tag">Açık</span></button>`
         :`<a class="course-picker-option" href="#${practicePath('academy',id)}">${label}${icon('arrow')}</a>`}</li>`;
     }).join('');
     document.getElementById('course-picker-options').innerHTML=courseGroup('Dersler',false)+courseGroup('Ek Dersler',true)+
       (extraOptions?`<section class="course-picker-group"><h3>Ek Sorular</h3><ul>${extraOptions}</ul></section>`:'');
+    coursePicker.scrollTop=0;
     coursePicker.showModal();
   }
 
@@ -1354,6 +1356,11 @@
     }
   });
   coursePicker.addEventListener('click',e=>{
+    if(e.target.closest('[data-picker-current]')){coursePicker.close();return;}
+    if(e.target===coursePicker&&e.detail>0){
+      const rect=coursePicker.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom){coursePicker.close();return;}
+    }
     if(e.target.closest('a[href]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)coursePicker.close();
   });
   courseSidebar.addEventListener('click',e=>{

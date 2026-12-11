@@ -326,6 +326,10 @@ main > .back-link { margin-bottom: 16px; }
   overscroll-behavior: contain;
 }
 .course-picker-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -351,6 +355,7 @@ main > .back-link { margin-bottom: 16px; }
   text-decoration: none;
 }
 .course-picker-option small { display: block; margin-top: 2px; }
+button.course-picker-option { width: 100%; text-align: left; }
 .course-picker-option svg { width: 16px; height: 16px; color: var(--accent); }
 .course-picker-option.is-current,
 a.course-picker-option:hover { background: var(--accent-soft); }

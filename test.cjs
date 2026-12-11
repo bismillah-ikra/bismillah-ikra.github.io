@@ -1413,5 +1413,21 @@ test('Eksik haftalar doğru derslerde cevaplanabilir',()=>{
     assert.ok(h.html().includes(questions[0].stem),id);
   }
 });
+test('Ders seçici görünür kapatma işareti ve güvenilir çıkış yolları sunar',()=>{
+  const h=harness(published,fakeStorage(),true,true),picker=h.node('course-picker');
+  const html=fs.readFileSync('dist/index.html','utf8');
+  assert.match(html,/aria-label="Ders seçiciyi kapat"[^>]*><svg/);
+  picker.scrollTop=100;
+  h.app.actions['switch-course']('din-bilim-iliskisi');
+  assert.equal(picker.open,true);assert.equal(picker.scrollTop,0);
+  assert.match(h.node('course-picker-options').innerHTML,/<button[^>]*data-picker-current/);
+  h.app.actions['switch-course']('din-bilim-iliskisi');assert.equal(picker.open,true);
+  picker.closest=()=>null;picker.getBoundingClientRect=()=>({left:10,right:110,top:10,bottom:110});
+  picker.click({target:picker,detail:1,clientX:20,clientY:20});assert.equal(picker.open,true);
+  picker.click({target:picker,detail:1,clientX:1,clientY:20});assert.equal(picker.open,false);
+  h.app.actions['switch-course']('din-bilim-iliskisi');
+  picker.click({target:{closest:selector=>selector==='[data-picker-current]'?{}:null}});
+  assert.equal(picker.open,false);
+});
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 
