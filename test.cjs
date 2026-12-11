@@ -570,7 +570,7 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,12);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,2307);
+  assert.equal(counts,2427);
   for(const id of ['din-bilim-iliskisi','islam-ticaret-hukuku','klasik-ve-cagdas-islami-dini-akimlar','ornek-hadis-metinleri']){
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,20,id);
     assert.ok(data[id].topics.some(topic=>topic.id==='hafta-14'),id);
@@ -766,7 +766,7 @@ test('Ana ve ek soru havuzları ile çözüm kayıtları ayrıdır',()=>{
   reloaded.nav(four+'analysis');
   assert.equal(reloaded.app.getState().history.length,1);
   reloaded.nav('sorular/kelam');
-  assert.match(reloaded.html(),/211 soru · 12 hafta/);
+  assert.match(reloaded.html(),/231 soru · 13 hafta/);
   assert.equal(reloaded.node('current-course-name').textContent,'Kelam');
   assert.equal(reloaded.node('extra-question-nav').hidden,true);
   reloaded.events.change({target:{id:'remember',checked:false}});
@@ -1023,11 +1023,11 @@ test('Örnek Hadis sayılar ek seti başlık, cevap ve kayıtlarla çalışır',
   reopened.nav(extra+'academy');
   assert.equal(reopened.app.getState().records[thirty.id].lastCorrect,true);
   reopened.nav('sorular');
-  assert.match(reopened.html(),/Örnek Hadis Metinleri<\/h2><span class="course-card-meta">256 soru</);
+  assert.match(reopened.html(),/Örnek Hadis Metinleri<\/h2><span class="course-card-meta">276 soru</);
   reopened.nav('ders/ornek-hadis-metinleri/bank');
   assert.match(reopened.html(),/name="bank-source" value="extra" disabled/);
   reopened.events.change({target:{name:'bank-source',value:'extra',checked:true}});
-  assert.match(reopened.node('bank-results').innerHTML,/256 soru listeleniyor/);
+  assert.match(reopened.node('bank-results').innerHTML,/276 soru listeleniyor/);
   reopened.nav('ders/ornek-hadis-metinleri/sinav-hazirligi');
   assert.match(reopened.html(),/<h1>Sınava hazırlık<\/h1>/);
   assert.match(reopened.html(),/<option value="15">Sayılar<\/option>/);
@@ -1055,19 +1055,19 @@ test('Tüm sorular menüsü ana ve ek soruların toplamını gösterir',()=>{
   const h=harness(published,fakeStorage(),true);
   const navCount=()=>Number(h.node('nav').innerHTML.match(/<span>Tüm sorular<\/span><span class="nav-count">(\d+)<\/span>/)?.[1]);
   h.nav('ders/ornek-hadis-metinleri/academy');
-  assert.equal(navCount(),256);
+  assert.equal(navCount(),276);
   h.nav('ders/ornek-hadis-metinleri/bank');
-  assert.equal(navCount(),256);
-  assert.match(h.node('bank-results').innerHTML,/256 soru listeleniyor/);
+  assert.equal(navCount(),276);
+  assert.match(h.node('bank-results').innerHTML,/276 soru listeleniyor/);
   h.nav('academy');
   assert.equal(navCount(),592);
   h.nav('bank');
   h.events.change({target:{name:'bank-source',value:'extra',checked:true}});
   assert.match(h.node('bank-results').innerHTML,/592 soru listeleniyor/);
   h.nav('ders/kelam/academy');
-  assert.equal(navCount(),211);
+  assert.equal(navCount(),231);
   h.nav('ders/ornek-hadis-metinleri-ek/academy');
-  assert.equal(navCount(),256);
+  assert.equal(navCount(),276);
 });
 test('Mobil menü ve filtreler kapanır, seçimler filtre yeniden çizilince korunur',()=>{
   const h=harness(published,fakeStorage(),true);
@@ -1399,6 +1399,18 @@ test('Tefsir ve Kelam 13. hafta soruları ve ders dosyaları doğru bölümlerde
     h.nav(`ders/${id}/lesson/hafta-13`);
     assert.match(h.html(),/13\. Hafta/);
     assert.ok(h.html().includes(questions[0].stem));
+  }
+});
+test('Eksik haftalar doğru derslerde cevaplanabilir',()=>{
+  const h=harness(published,fakeStorage(),true,true),sets=h.window.PAYLASIM_COURSE_DATA;
+  for(const [id,week] of [['guncel-fikhi-problemler',13],['kelam',12],['tefsir',12],['islam-ticaret-hukuku',13],['klasik-ve-cagdas-islami-dini-akimlar',13],['ornek-hadis-metinleri',13]]){
+    const topic='hafta-'+week, questions=sets[id].questions.filter(q=>q.topic===topic);
+    assert.equal(sets[id].topics.filter(t=>t.id===topic).length,1,id);
+    assert.equal(questions.length,20,id);
+    assert.deepEqual(Array.from(questions,q=>q.number),Array.from({length:20},(_,i)=>i+1),id);
+    h.nav(`ders/${id}/lesson/${topic}`);
+    assert.equal((h.html().match(/class="bank-item"/g)||[]).length,20,id);
+    assert.ok(h.html().includes(questions[0].stem),id);
   }
 });
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
