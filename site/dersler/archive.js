@@ -86,6 +86,7 @@
     </a>`;
     main.innerHTML = `
       <h1 class="course-list-heading">Dersler</h1>
+      ${window.BulkDownload?.render('lessons/all','Tüm ders dosyaları') || ''}
       <section class="course-grid" aria-label="Ders listesi">${cards}${extras}</section>`;
   }
 
@@ -93,6 +94,7 @@
     const cards = courses.filter(([id]) => extraCourseIds.has(id)).map(courseCard).join('');
     main.innerHTML = archiveNav({ extras: true }) + `
       <h1 class="course-list-heading">Ek Dersler</h1>
+      ${window.BulkDownload?.render('lessons/extra-courses','Ek derslerin dosyaları') || ''}
       <section class="course-grid" aria-label="Ek ders listesi">${cards}</section>`;
   }
 
@@ -155,6 +157,7 @@
         </details>
         <div class="actions"><a class="button practice-link" href="./sinav-hazirligi/ornek-hadis-metinleri/index.html">Sınav hazırlığı sorularını çöz</a></div>` : ''}
       <h2 class="sr-only">${folders[folder].title}</h2>
+      ${records.length ? window.BulkDownload?.render('lessons/' + course + '/' + folder, 'Dosyalar', 'ZIP olarak · Hafta sırasına göre düzenlenmiş') || '' : ''}
       ${fileList}
       <a class="archive-practice-link" href="#sorular/${esc(course)}">Bu dersin haftalık soruları ${icon('arrow')}</a>`;
     if (examFormatHadFocus) main.querySelector('.exam-format > summary')?.focus({ preventScroll: true });

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const directory = '.word-release-assets';
-const assets = JSON.parse(fs.readFileSync(path.join(directory, 'assets.json'), 'utf8'));
+const assets = JSON.parse(fs.readFileSync(path.join(directory, 'assets.json'), 'utf8')).filter(asset => asset.type !== 'zip');
 const records = JSON.parse(fs.readFileSync('dist/dersler/files.json', 'utf8')).files.filter(file => file.wordUrl);
 const links = new Map();
 for (const asset of assets) {

@@ -629,6 +629,7 @@
   function chooseCourse(id){
     if(id==='ek-sorular'){
       main.innerHTML=backLink('#sorular','Ders listesine dön')+'<h1 class="course-list-heading">Ek Sorular</h1>'+
+        questionBulk('questions/extra/all','Tüm ek sorular')+
         (extraQuestionSets.size?`<section class="course-grid" aria-label="Ek soru listesi">${extraQuestionCards()}</section>`
           :'<div class="empty"><p>Henüz ek soru eklenmedi.</p></div>');
       return;
@@ -666,6 +667,7 @@
     </div>`;
     main.innerHTML=(inExtras?backLink('#sorular','Ders listesine dön'):'')+
       `<h1 class="course-list-heading">${inExtras?'Ek Dersler':'Çalışma Soruları'}</h1>`+
+      questionBulk(inExtras?'questions/extra-courses':'questions/all',inExtras?'Ek derslerin soruları':'Tüm derslerin soruları')+
       `<section class="course-grid" aria-label="Ders listesi">${cards}</section>${inExtras?'':extras}`;
   }
 
@@ -769,10 +771,10 @@
       // Güncel Fıkhi Problemler'de 14. hafta iptal; hafta sayısı gösterilmez.
       const weekCount=catalogId()==='guncel-fikhi-problemler'?'':activeCourse==='ornek-hadis-metinleri'?` · ${D.topics.filter(t=>t.id.startsWith('hafta-')).length} hafta ve Sayılar`:` · ${D.topics.length} ${groupLabel}`;
       const examInfo=activeCourse==='ornek-hadis-metinleri'?ornekHadisExamInfo():catalogId()==='guncel-fikhi-problemler'&&!isExtraSet()?guncelFikihExamInfo():'';
-      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru${weekCount}`)+examInfo+studyControls()+weekCards();
+      main.innerHTML=back+heading(courseTitle(false),title,`${D.questions.length} soru${weekCount}`)+currentQuestionBulk()+examInfo+studyControls()+weekCards();
       return;
     }
-    main.innerHTML=heading('AKADEMİ','Konu anlatımları','Ders anlatımlarını oku ve pekiştirme sorularıyla çalış.')+studyControls()+`<div class="lesson-grid">${D.topics.map((t,i)=>`<section class="lesson-card"><div class="meta-line"><span class="eyebrow lesson-number">${lessonLabel(i)}</span><span class="tag">${D.questions.filter(q=>q.topic===t.id).length} soru</span></div><h2>${t.name}</h2><small>${t.subtitle}</small><p>${rich(t.summary)}</p><a class="secondary" href="${practiceHref('lesson/'+t.id)}">Konuyu öğren ${icon('arrow')}</a></section>`).join('')}</div>`;
+    main.innerHTML=heading('AKADEMİ','Konu anlatımları','Ders anlatımlarını oku ve pekiştirme sorularıyla çalış.')+currentQuestionBulk()+studyControls()+`<div class="lesson-grid">${D.topics.map((t,i)=>`<section class="lesson-card"><div class="meta-line"><span class="eyebrow lesson-number">${lessonLabel(i)}</span><span class="tag">${D.questions.filter(q=>q.topic===t.id).length} soru</span></div><h2>${t.name}</h2><small>${t.subtitle}</small><p>${rich(t.summary)}</p><a class="secondary" href="${practiceHref('lesson/'+t.id)}">Konuyu öğren ${icon('arrow')}</a></section>`).join('')}</div>`;
   }
   function sourceBox(t){return `<div class="source-box"><strong>Belge dayanağı</strong><br>${esc(t.source)}<br>${esc(D.source.title)}${t.links.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</div>`;}
   function lesson(id){const t=topics[id];if(!t)return academy();
@@ -859,6 +861,14 @@
   }
   // Sınav dosyası olan derslerde kullanıcının verdiği Word dosyası ve onun PDF hâli indirilir.
   const sinavDosyalari=new Map([['batida-islam-arastirmalari',{base:'./sinav-sorulari/batida-islam-arastirmalari-sinav',name:'Batıda İslam Araştırmaları- Cevaplar Soruların Altında (sınav için)',title:'Sınav için bu sorulardan sorumluyuz.',description:'Soruların tamamını cevapları soruların altında olacak şekilde indirebilirsin.'}],['islam-ticaret-hukuku',{base:'./sinav-sorulari/Islam%20Ticaret%20Hukuku%20Tam%20Set',name:'Islam Ticaret Hukuku Tam Set',title:'Sınav için bu sorulardan sorumluyuz.',description:'Soruların tamamını cevaplarıyla indirebilirsin.'}]]);
+  function questionBulk(key,title){
+    return window.BulkDownload?.render(key,title) || '';
+  }
+  function currentQuestionBulk(){
+    return inExtraQuestions()
+      ? questionBulk('questions/extra/'+catalogId(),'Bu dersin ek soruları')
+      : questionBulk('questions/'+catalogId(),'Bu dersin tüm soru dosyaları');
+  }
   function questionDownloads(id,name,title,description,note='',files={pdf:`./soru-pdf/${id}.pdf`,word:`./soru-word/${id}.docx`}){
     const filename=esc(name);
     const release = document.querySelector('meta[name="site-release"]')?.content;
@@ -885,7 +895,7 @@
       !extraPage&&sinav?questionDownloads(course,sinav.name,sinav.title,sinav.description,'Not',{pdf:sinav.base+'.pdf',word:sinav.base+'.docx'}):
       questionDownloads(extraPage?course+'-ek-sorular':course,courseById.get(course)+' - '+label,
         'Tüm sorular bir arada','Sorular, cevap anahtarı ve açıklamalar.');
-    main.innerHTML=heading(courseTitle(),'Tüm sorular')+downloads+`
+    main.innerHTML=heading(courseTitle(),'Tüm sorular')+currentQuestionBulk()+downloads+`
     <section class="bank-filters" id="bank-filters" aria-label="Soruları filtrele">
     ${!inPreparation()&&!isExtraSet()&&!extraListedElsewhere(activeCourse)?`<fieldset class="bank-sources"><legend>Soru türü</legend><label><input type="checkbox" name="bank-source" value="main"${bankSources.has('main')?' checked':''}> Ana sorular</label><label><input type="checkbox" name="bank-source" value="extra"${bankSources.has('extra')?' checked':''}${listsExtras(activeCourse)?'':' disabled'}> Ek sorular</label>${listsExtras(activeCourse)?'':'<small>Bu derse henüz ek soru eklenmedi.</small>'}</fieldset>`:''}
     <label class="form-field bank-filter">Çözüm durumu
