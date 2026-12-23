@@ -1649,6 +1649,14 @@ test('Güncel Fıkhi Problemler ilave çalışma dosyaları istenen adlarla haft
   const source=fs.readFileSync('site/dersler/archive.js','utf8'),start=source.indexOf("'guncel-fikhi-problemler/calisma-dosyalari'");
   assert.ok(start>0&&source.indexOf(summary.name,start)>start&&source.indexOf(names[0],start)>source.indexOf(summary.name,start)&&source.indexOf(names[1],start)>source.indexOf(names[0],start));
 });
+test('Din-Bilim İlişkisi ezber listesi haftalık çalışma dosyalarının üstündedir',()=>{
+  const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files;
+  const record=files.find(file=>file.course==='din-bilim-iliskisi'&&file.folder==='calisma-dosyalari'&&file.name==='Din-Bilim İlişkisi - 250 Sorudaki Ezber Listesi.pdf');
+  assert.ok(record?.url&&record.size>100000);
+  assert.ok(fs.existsSync('dist'+decodeURIComponent(record.url)));
+  const source=fs.readFileSync('site/dersler/archive.js','utf8');
+  assert.match(source,/'din-bilim-iliskisi\/calisma-dosyalari': \[\s*'Din-Bilim İlişkisi - 250 Sorudaki Ezber Listesi\.pdf'/);
+});
 test('Ana sayfada sınav çalışma dosyaları çalışma dosyalarının alt satırıdır',()=>{
   const h=harness();h.nav('home');
   assert.match(h.html(),/<li>Çalışma dosyaları<\/li><li class="entry-sub">Sınav çalışma dosyaları<\/li>/);

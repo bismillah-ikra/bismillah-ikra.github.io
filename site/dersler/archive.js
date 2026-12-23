@@ -31,6 +31,9 @@
   const weekNumber = name => { const match = /^(\d+)\./.exec(name); return match ? Number(match[1]) : -1; };
   // Her bölümün ilave dosyaları, son eklenenden başlayarak sıralanır.
   const additionalOrder = {
+    'din-bilim-iliskisi/calisma-dosyalari': [
+      'Din-Bilim İlişkisi - 250 Sorudaki Ezber Listesi.pdf'
+    ],
     'guncel-fikhi-problemler/calisma-dosyalari': [
       'Güncel Fıkıh Slayt Özeti.pdf',
       'Güncel Fıkhi Problemler – Çalışma Dosyası (Açıklamalı ve Haftalık Özetli) – Tüm Haftalar.pdf',
