@@ -109,6 +109,8 @@
   gap: 18px;
   margin-top: 18px;
 }
+.extra-sections-single { grid-template-columns: minmax(0, 1fr); }
+.extra-sections-single .extra-panel ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .extra-panel {
   --extra-paper: #fffaf2;
   --extra-heading: #f7ecdc;

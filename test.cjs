@@ -1596,13 +1596,16 @@ test('Ders seçici görünür kapatma işareti ve güvenilir çıkış yolları 
 test('Ek dersler ve ek soru setleri ana listeden doğrudan açılır',()=>{
   const h=harness(published,fakeStorage(),true,true);
   h.nav('sorular');
+  const group=h.html().match(/<section class="extras-group"[\s\S]*?<\/section>/)?.[0]||'';
+  assert.match(group,/<h2 id="extra-courses-title">Ek Dersler<\/h2>/);
+  assert.deepEqual([...group.matchAll(/<a class="course-card" href="#ders\/([^/]+)\/academy">\s*<div><h2>([^<]+)<\/h2>/g)].map(m=>m[1]+' '+m[2]),
+    ['hadis Hadis','kelam Kelam','tefsir Tefsir']);
+  assert.ok(h.html().indexOf('class="extras-group"')<h.html().indexOf('class="extra-panel"'));
   const panels=h.html().match(/<section class="extra-panel"[\s\S]*?<\/section>/g)||[];
-  assert.equal(panels.length,2);
-  assert.match(panels[0],/Ek Dersler/);assert.equal((panels[0].match(/<li>/g)||[]).length,3);
-  assert.match(panels[1],/Ek Sorular/);assert.equal((panels[1].match(/<li>/g)||[]).length,5);
-  for(const id of ['hadis','kelam','tefsir'])assert.ok(panels[0].includes(`href="#ders/${id}/academy"`),id);
+  assert.equal(panels.length,1);
+  assert.match(panels[0],/Ek Sorular/);assert.equal((panels[0].match(/<li>/g)||[]).length,5);
   for(const id of ['din-bilim-iliskisi-4-sikli','batida-islam-arastirmalari-ek','islam-ticaret-hukuku-ek','ornek-hadis-metinleri-ek','klasik-ve-cagdas-islami-dini-akimlar-ek']){
-    assert.ok(panels[1].includes(`href="#ders/${id}/academy"`),id);
+    assert.ok(panels[0].includes(`href="#ders/${id}/academy"`),id);
     h.nav(`ders/${id}/academy`);assert.ok(h.html().includes('<h1>'),id);
   }
   h.nav('sorular/ek-dersler');assert.match(h.html(),/Hadis.*Kelam.*Tefsir/s);

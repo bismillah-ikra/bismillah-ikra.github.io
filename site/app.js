@@ -646,20 +646,18 @@
           <a class="secondary" href="#dersler/${archive}${id}">Ders dosyalarını aç</a></div>`;
       return;
     }
-    const cards=courses.filter(([id])=>extraCourseIds.has(id)===inExtras).map(([id,name])=>{
-      return `<a class="course-card" href="#${coursePath(id)}">
+    const courseCard=([id,name])=>`<a class="course-card" href="#${coursePath(id)}">
         <div><h2>${esc(name)}</h2><span class="course-card-meta">${courseCount(id)}</span></div>
         <span class="course-card-arrow">${icon('arrow')}</span></a>`;
-    }).join('');
-    const extraRows=courses.filter(([courseId])=>extraCourseIds.has(courseId))
-      .map(([courseId,name])=>`<li><a href="#${coursePath(courseId)}"><span>${esc(name)}</span>${icon('arrow')}</a></li>`).join('');
+    const cards=courses.filter(([id])=>extraCourseIds.has(id)===inExtras).map(courseCard).join('');
+    // Ek dersler, Ders Dosyaları listesindeki gibi krem kutu içinde ayrı kutulardır.
+    const extraCourses=`<section class="extras-group" aria-labelledby="extra-courses-title">
+      <h2 id="extra-courses-title">Ek Dersler</h2>
+      <div class="course-grid">${courses.filter(([courseId])=>extraCourseIds.has(courseId)).map(courseCard).join('')}</div>
+    </section>`;
     const questionRows=[...extraQuestionSets].map(([setId,name])=>
       `<li><a href="#${practicePath('academy',setId)}"><span>${esc(name)}</span>${icon('arrow')}</a></li>`).join('');
-    const extras=`<div class="extra-sections">
-      <section class="extra-panel" aria-labelledby="extra-courses-title">
-        <div class="extra-panel-head"><h2 id="extra-courses-title">Ek Dersler</h2></div>
-        <ul>${extraRows}</ul>
-      </section>
+    const extras=`<div class="extra-sections extra-sections-single">
       <section class="extra-panel" aria-labelledby="extra-questions-title">
         <div class="extra-panel-head"><h2 id="extra-questions-title">Ek Sorular</h2></div>
         ${questionRows?`<ul>${questionRows}</ul>`:'<p class="extra-panel-empty">Henüz ek soru eklenmedi.</p>'}
@@ -668,7 +666,7 @@
     main.innerHTML=(inExtras?backLink('#sorular','Ders listesine dön'):'')+
       `<h1 class="course-list-heading">${inExtras?'Ek Dersler':'Çalışma Soruları'}</h1>`+
       questionBulk(inExtras?'questions/extra-courses':'questions/all',inExtras?'Ek derslerin soruları':'Tüm derslerin soruları')+
-      `<section class="course-grid" aria-label="Ders listesi">${cards}</section>${inExtras?'':extras}`;
+      `<section class="course-grid" aria-label="Ders listesi">${cards}${inExtras?'':extraCourses}</section>${inExtras?'':extras}`;
   }
 
   function openCoursePicker(currentCourse=inExtraQuestions()?activeCourse:catalogId()){
