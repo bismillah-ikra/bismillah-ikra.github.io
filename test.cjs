@@ -1685,5 +1685,19 @@ test('Kapanış duyurusu Tamam denince bir daha kendiliğinden açılmaz, düğm
   const ignored=harness(published,fakeStorage());ignored.nav('sorular');
   assert.equal(ignored.node('closing-notice').open,false);assert.doesNotMatch(ignored.html(),/closing-notice/);
 });
+test('Ders listesinde Ek Dersler kutusu Hadis, Kelam ve Tefsir kutularını doğrudan gösterir',()=>{
+  const main={innerHTML:'',addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
+  const ctx=vm.createContext({console,Intl,URL,location:{hash:'#dersler',href:'http://127.0.0.1/'},fetch:()=>new Promise(()=>{}),document:{getElementById:()=>main,querySelector:()=>null,addEventListener(){}},window:{}});
+  ctx.globalThis=ctx;ctx.window=ctx;
+  for(const file of ['dersler/courses.js','dersler/archive.js'])vm.runInContext(fs.readFileSync('./dist/'+file,'utf8'),ctx);
+  ctx.LessonArchive.render();
+  const group=main.innerHTML.match(/<section class="extras-group"[\s\S]*?<\/section>/)?.[0]||'';
+  assert.match(group,/<h2 id="extras-title">Ek Dersler<\/h2>/);
+  const links=[...group.matchAll(/<a class="course-card" href="([^"]+)">\s*<h2>([^<]+)<\/h2>/g)].map(m=>m[2]+' '+m[1]);
+  assert.deepEqual(links,['Hadis #dersler/ek-dersler/hadis','Kelam #dersler/ek-dersler/kelam','Tefsir #dersler/ek-dersler/tefsir']);
+  assert.doesNotMatch(main.innerHTML,/extras-card|HADİS · KELAM · TEFSİR/);
+  ctx.location.hash='#dersler/ek-dersler/tefsir';ctx.LessonArchive.render();
+  assert.match(main.innerHTML,/<a class="back-link" href="#dersler">.*Ders listesine dön<\/a>/);
+});
 console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
 

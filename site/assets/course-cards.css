@@ -69,17 +69,39 @@
 
 .course-card .course-card-arrow svg { width: 15px; height: 15px; }
 
-.course-card.extras-card {
-  --course-paper: #fff9ed;
-  --course-tint: #f3e5d1;
-  --course-line: #d8c4a8;
-  --course-edge: #d9c9b4;
-  --course-stripe: #a4764e;
+.extras-group {
+  --extras-paper: #fff9ed;
+  --extras-tint: #f3e5d1;
+  --extras-line: #d8c4a8;
+  --extras-edge: #d9c9b4;
+  --extras-title: #7a5536;
   grid-column: 1 / -1;
-  min-height: 74px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--extras-line);
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--extras-paper) 55%, var(--extras-tint));
+  box-shadow: 0 3px 0 var(--extras-edge), 0 8px 15px #30384218;
 }
 
-.extras-card .course-card-meta { font-size: 11px; letter-spacing: .055em; }
+.extras-group > h2 {
+  margin: 0 0 11px 2px;
+  color: var(--extras-title);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.extras-group .course-grid { gap: 11px; }
+
+.extras-group .course-card {
+  --course-paper: #fffdf8;
+  --course-tint: #f6ead8;
+  --course-line: #dcc8ac;
+  --course-edge: #e0d0bb;
+  --course-stripe: #a4764e;
+  min-height: 74px;
+}
 
 .extra-sections {
   display: grid;
@@ -141,10 +163,19 @@
   --course-text: #d0def3;
 }
 
-:root[data-theme="dark"] .course-card.extras-card {
-  --course-paper: #332b28;
-  --course-tint: #493a2f;
-  --course-line: #705a45;
+:root[data-theme="dark"] .extras-group {
+  --extras-paper: #332b28;
+  --extras-tint: #493a2f;
+  --extras-line: #705a45;
+  --extras-edge: #1d1814;
+  --extras-title: #e2bf9c;
+  box-shadow: 0 3px 0 var(--extras-edge), 0 8px 15px #0003;
+}
+
+:root[data-theme="dark"] .extras-group .course-card {
+  --course-paper: #3a312c;
+  --course-tint: #4d3e33;
+  --course-line: #7a634d;
   --course-edge: #1d1814;
   --course-stripe: #d7ae89;
 }
@@ -170,4 +201,6 @@
 @media (max-width: 432px) {
   .course-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .course-card { min-height: 63px; padding-block: 10px; }
+  .extras-group { padding: 12px; }
+  .extras-group .course-card { min-height: 60px; }
 }

@@ -67,9 +67,9 @@
   }
 
   function archiveNav({ course, extras = false }) {
-    const extraCourse = extraCourseIds.has(course);
-    const parent = course && extraCourse ? extrasUrl : '#dersler';
-    const backLabel = course && extraCourse ? 'Ek derslere dön' : 'Ders listesine dön';
+    // Ek dersler, ders listesindeki Ek Dersler kutusundan doğrudan açılır.
+    const parent = '#dersler';
+    const backLabel = 'Ders listesine dön';
     return `<div class="archive-nav">
       <a class="back-link" href="${parent}"><span class="back-link-icon">${icon('back')}</span>${backLabel}</a>
     </div>`;
@@ -86,10 +86,11 @@
 
   function showCourses() {
     const cards = courses.filter(([id]) => !extraCourseIds.has(id)).map(courseCard).join('');
-    const extras = `<a class="course-card extras-card" href="${extrasUrl}">
-      <div><h2>Ek Dersler</h2><strong class="course-card-meta">HADİS · KELAM · TEFSİR</strong></div>
-      <span class="course-card-arrow">${icon('arrow')}</span>
-    </a>`;
+    const extraCards = courses.filter(([id]) => extraCourseIds.has(id)).map(courseCard).join('');
+    const extras = `<section class="extras-group" aria-labelledby="extras-title">
+      <h2 id="extras-title">Ek Dersler</h2>
+      <div class="course-grid">${extraCards}</div>
+    </section>`;
     main.innerHTML = `
       <h1 class="course-list-heading">Dersler</h1>
       ${window.BulkDownload?.render('lessons/all','Tüm ders dosyaları') || ''}
