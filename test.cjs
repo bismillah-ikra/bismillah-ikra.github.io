@@ -222,7 +222,7 @@ test('Arayüz kontrolü: ana sayfa sahte puan içermez ve bütün temel ekranlar
   assert.match(h.html(),/Din-Bilim İlişkisi/);
   const dinBilimLink = h.html().match(/<a\b[^>]*href="#academy"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.match(dinBilimLink ?? '', /Din-Bilim İlişkisi/);
-  assert.match(h.html(),/Ek Dersler/);
+  assert.match(h.html(),/aria-label="Ek dersler"/);
   assert.equal(h.node('nav').innerHTML,'');
   h.nav('sorular/ek-dersler');
   assert.match(h.html(),/Hadis.*Kelam.*Tefsir/s);
@@ -1342,7 +1342,7 @@ test('Din-Bilim yalnız 250 soruyla kalır, diğerleri Ek Sorular bölümünde k
   assert.equal(h.app.getState().bookmarks.length,0);
   h.nav('sorular');
   assert.match(h.html(),/Din-Bilim İlişkisi<\/h2><span class="course-card-meta">250 soru</);
-  assert.ok(h.html().indexOf('Ek Dersler')<h.html().indexOf('Ek Sorular'));
+  assert.ok(h.html().indexOf('Ek Sorular')<h.html().indexOf('aria-label="Ek dersler"'));
   assert.match(h.html(),/href="#ders\/din-bilim-iliskisi-4-sikli\/academy"/);
   h.nav('sorular/ek-sorular');
   assert.match(h.html(),/<h1 class="course-list-heading">Ek Sorular<\/h1>/);
@@ -1596,12 +1596,13 @@ test('Ders seçici görünür kapatma işareti ve güvenilir çıkış yolları 
 test('Ek dersler ve ek soru setleri ana listeden doğrudan açılır',()=>{
   const h=harness(published,fakeStorage(),true,true);
   h.nav('sorular');
-  const group=h.html().match(/<section class="extras-group"[\s\S]*?<\/section>/)?.[0]||'';
-  assert.match(group,/<h2 id="extra-courses-title">Ek Dersler<\/h2>/);
+  const groups=h.html().match(/<section class="extras-group[\s\S]*?<\/section>/g)||[];
+  assert.equal(groups.length,2);
+  const group=groups[1];
+  assert.match(group,/aria-label="Ek dersler"/);assert.doesNotMatch(group,/<h2 id=|Ek Dersler/);
   assert.deepEqual([...group.matchAll(/<a class="course-card" href="#ders\/([^/]+)\/academy">\s*<div><h2>([^<]+)<\/h2>/g)].map(m=>m[1]+' '+m[2]),
     ['hadis Hadis','kelam Kelam','tefsir Tefsir']);
-  const panels=(h.html().match(/<section class="extras-group"[\s\S]*?<\/section>/g)||[]).slice(1);
-  assert.equal(panels.length,1);
+  const panels=groups.slice(0,1);
   assert.match(panels[0],/<h2 id="extra-questions-title">Ek Sorular<\/h2>/);
   assert.equal((panels[0].match(/<a class="course-card"/g)||[]).length,5);
   assert.match(panels[0],/Din-Bilim İlişkisi<\/h2><span class="course-card-meta">\d+ soru</);

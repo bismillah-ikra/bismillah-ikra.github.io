@@ -651,8 +651,8 @@
         <span class="course-card-arrow">${icon('arrow')}</span></a>`;
     const cards=courses.filter(([id])=>extraCourseIds.has(id)===inExtras).map(courseCard).join('');
     // Ek dersler ve ek sorular, Ders Dosyaları listesindeki gibi krem kutu içinde ayrı kutulardır.
-    const extraCourses=`<section class="extras-group" aria-labelledby="extra-courses-title">
-      <h2 id="extra-courses-title">Ek Dersler</h2>
+    // Çalışma Sorularında ek dersler Ek Sorular'ın altında, başlıksız durur.
+    const extraCourses=`<section class="extras-group extras-group-untitled" aria-label="Ek dersler">
       <div class="course-grid">${courses.filter(([courseId])=>extraCourseIds.has(courseId)).map(courseCard).join('')}</div>
     </section>`;
     // Ek soru setleri de aynı krem kutu içinde ayrı kutulardır.
@@ -663,7 +663,7 @@
     main.innerHTML=(inExtras?backLink('#sorular','Ders listesine dön'):'')+
       `<h1 class="course-list-heading">${inExtras?'Ek Dersler':'Çalışma Soruları'}</h1>`+
       questionBulk(inExtras?'questions/extra-courses':'questions/all',inExtras?'Ek derslerin soruları':'Tüm derslerin soruları')+
-      `<section class="course-grid" aria-label="Ders listesi">${cards}${inExtras?'':extraCourses+extraQuestions}</section>`;
+      `<section class="course-grid" aria-label="Ders listesi">${cards}${inExtras?'':extraQuestions+extraCourses}</section>`;
   }
 
   function openCoursePicker(currentCourse=inExtraQuestions()?activeCourse:catalogId()){

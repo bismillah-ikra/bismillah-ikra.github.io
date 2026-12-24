@@ -93,6 +93,7 @@
 }
 
 .extras-group .course-grid { gap: 11px; }
+.extras-group-untitled { padding-top: 16px; }
 
 .extras-group .course-card {
   --course-paper: #fffdf8;
