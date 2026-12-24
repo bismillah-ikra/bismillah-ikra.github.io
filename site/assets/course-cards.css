@@ -106,6 +106,23 @@
 
 .extras-group-empty { margin: 0 2px; color: var(--muted); font-size: 14px; }
 
+/* Ek Sorular, ek derslerden ayırt edilsin diye adaçayı yeşilidir. */
+.extras-group-questions {
+  --extras-paper: #f3f8f2;
+  --extras-tint: #dbeadf;
+  --extras-line: #b5cfbc;
+  --extras-edge: #c5d8ca;
+  --extras-title: #3f6b50;
+}
+
+.extras-group-questions .course-card {
+  --course-paper: #fbfdfa;
+  --course-tint: #e5f0e7;
+  --course-line: #bdd5c3;
+  --course-edge: #cfe0d3;
+  --course-stripe: #5b8a6c;
+}
+
 :root[data-theme="dark"] .course-card {
   --course-paper: #222d40;
   --course-tint: #344962;
@@ -116,20 +133,36 @@
 }
 
 :root[data-theme="dark"] .extras-group {
-  --extras-paper: #332b28;
-  --extras-tint: #493a2f;
-  --extras-line: #705a45;
-  --extras-edge: #1d1814;
-  --extras-title: #e2bf9c;
+  --extras-paper: #2b2a3d;
+  --extras-tint: #3a3852;
+  --extras-line: #5d5a7c;
+  --extras-edge: #141320;
+  --extras-title: #e6c79f;
   box-shadow: 0 3px 0 var(--extras-edge), 0 8px 15px #0003;
 }
 
 :root[data-theme="dark"] .extras-group .course-card {
-  --course-paper: #3a312c;
-  --course-tint: #4d3e33;
-  --course-line: #7a634d;
-  --course-edge: #1d1814;
-  --course-stripe: #d7ae89;
+  --course-paper: #33324a;
+  --course-tint: #423f5e;
+  --course-line: #625e84;
+  --course-edge: #141320;
+  --course-stripe: #e0b98f;
+}
+
+:root[data-theme="dark"] .extras-group-questions {
+  --extras-paper: #1e322b;
+  --extras-tint: #284339;
+  --extras-line: #456b5c;
+  --extras-edge: #0f1a16;
+  --extras-title: #9fd6b8;
+}
+
+:root[data-theme="dark"] .extras-group-questions .course-card {
+  --course-paper: #243b33;
+  --course-tint: #2f4d42;
+  --course-line: #4b7464;
+  --course-edge: #0f1a16;
+  --course-stripe: #8fcfab;
 }
 
 @media (max-width: 620px) {

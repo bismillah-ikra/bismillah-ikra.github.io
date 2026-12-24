@@ -656,7 +656,7 @@
       <div class="course-grid">${courses.filter(([courseId])=>extraCourseIds.has(courseId)).map(courseCard).join('')}</div>
     </section>`;
     // Ek soru setleri de aynı krem kutu içinde ayrı kutulardır.
-    const extraQuestions=`<section class="extras-group" aria-labelledby="extra-questions-title">
+    const extraQuestions=`<section class="extras-group extras-group-questions" aria-labelledby="extra-questions-title">
       <h2 id="extra-questions-title">Ek Sorular</h2>
       ${extraQuestionSets.size?`<div class="course-grid">${extraQuestionCards()}</div>`:'<p class="extras-group-empty">Henüz ek soru eklenmedi.</p>'}
     </section>`;

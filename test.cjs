@@ -1603,6 +1603,7 @@ test('Ek dersler ve ek soru setleri ana listeden doğrudan açılır',()=>{
   assert.deepEqual([...group.matchAll(/<a class="course-card" href="#ders\/([^/]+)\/academy">\s*<div><h2>([^<]+)<\/h2>/g)].map(m=>m[1]+' '+m[2]),
     ['hadis Hadis','kelam Kelam','tefsir Tefsir']);
   const panels=groups.slice(0,1);
+  assert.match(panels[0],/^<section class="extras-group extras-group-questions"/);
   assert.match(panels[0],/<h2 id="extra-questions-title">Ek Sorular<\/h2>/);
   assert.equal((panels[0].match(/<a class="course-card"/g)||[]).length,5);
   assert.match(panels[0],/Din-Bilim İlişkisi<\/h2><span class="course-card-meta">\d+ soru</);
