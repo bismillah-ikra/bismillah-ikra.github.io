@@ -1637,6 +1637,9 @@ test('İslam Ticaret Hukuku 211 soru açıklamaları dosyası çalışma dosyala
 test('Güncel Fıkhi Problemler ilave çalışma dosyaları istenen adlarla haftalıkların üstündedir',()=>{
   const names=['Güncel Fıkhi Problemler – Çalışma Dosyası (Açıklamalı ve Haftalık Özetli) – Tüm Haftalar.pdf','Güncel Fıkhi Problemler – Çalışma Dosyası (Renkli ve Şemalı) – Tüm Haftalar.pdf'];
   const files=JSON.parse(fs.readFileSync('dist/dersler/files.json','utf8')).files.filter(file=>file.course==='guncel-fikhi-problemler'&&file.folder==='calisma-dosyalari');
+  const workbook=files.find(file=>file.name==='Güncel Fıkıh - Slayttan Hazırlanmış Çalışma Dosyası.pdf');
+  assert.ok(workbook?.url&&workbook.size>1000000);
+  assert.ok(fs.existsSync('dist'+decodeURIComponent(workbook.url)));
   const shortSummary=files.find(file=>file.name==='Güncel Fıkıh Kısa Özet.pdf');
   assert.ok(shortSummary?.url&&shortSummary.size>50000);
   assert.ok(fs.existsSync('dist'+decodeURIComponent(shortSummary.url)));
@@ -1650,7 +1653,7 @@ test('Güncel Fıkhi Problemler ilave çalışma dosyaları istenen adlarla haft
   }
   assert.ok(!files.some(file=>file.name.includes('Sınav Çalışma Dosyası')||file.name.includes('15 Haftalık Özetli')));
   const source=fs.readFileSync('site/dersler/archive.js','utf8'),start=source.indexOf("'guncel-fikhi-problemler/calisma-dosyalari'");
-  const ordering=[shortSummary.name,summary.name,...names].map(name=>source.indexOf(name,start));
+  const ordering=[workbook.name,shortSummary.name,summary.name,...names].map(name=>source.indexOf(name,start));
   assert.ok(start>0&&ordering.every((index,i)=>index>(i===0?start:ordering[i-1])));
 });
 test('Din-Bilim İlişkisi ezber listesi haftalık çalışma dosyalarının üstündedir',()=>{
