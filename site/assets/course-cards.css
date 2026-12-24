@@ -103,58 +103,7 @@
   min-height: 74px;
 }
 
-.extra-sections {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 18px;
-}
-.extra-sections-single { grid-template-columns: minmax(0, 1fr); }
-.extra-sections-single .extra-panel ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.extra-panel {
-  --extra-paper: #fffaf2;
-  --extra-heading: #f7ecdc;
-  --extra-row: #fffdf9;
-  --extra-line: #d8c4a8;
-  --extra-accent: #a4764e;
-  --extra-text: #223957;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--extra-line);
-  border-radius: 14px;
-  background: var(--extra-paper);
-  box-shadow: 0 3px 0 #d9c9b4, 0 8px 15px #30384218;
-  color: var(--extra-text);
-}
-.extra-panel-head { padding: 14px 18px; background: var(--extra-heading); }
-.extra-panel-head h2 {
-  padding-left: 12px;
-  border-left: 4px solid var(--extra-accent);
-  font: 600 clamp(20px, 2.2vw, 25px)/1.2 Georgia, serif;
-  color: var(--extra-text);
-}
-.extra-panel ul { display: grid; gap: 8px; margin: 0; padding: 14px; list-style: none; }
-.extra-panel li { min-width: 0; }
-.extra-panel li a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1px solid var(--extra-line);
-  border-radius: 10px;
-  background: var(--extra-row);
-  color: var(--extra-text);
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.35;
-  text-decoration: none;
-}
-.extra-panel li a span { min-width: 0; overflow-wrap: anywhere; }
-.extra-panel li a svg { width: 18px; height: 18px; }
-.extra-panel li a:hover { border-color: var(--extra-accent); }
-.extra-panel-empty { margin: 0; padding: 16px; }
+.extras-group-empty { margin: 0 2px; color: var(--muted); font-size: 14px; }
 
 :root[data-theme="dark"] .course-card {
   --course-paper: #222d40;
@@ -180,20 +129,6 @@
   --course-line: #7a634d;
   --course-edge: #1d1814;
   --course-stripe: #d7ae89;
-}
-:root[data-theme="dark"] .extra-panel {
-  --extra-paper: #302a27;
-  --extra-heading: #40352e;
-  --extra-row: #262b35;
-  --extra-line: #705a45;
-  --extra-accent: #d7ae89;
-  --extra-text: #e0e9f7;
-  box-shadow: 0 3px 0 #1d1814, 0 8px 15px #0003;
-}
-
-@media (max-width: 700px) {
-  .extra-sections { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .extra-panel:last-child { order: -1; }
 }
 
 @media (max-width: 620px) {
