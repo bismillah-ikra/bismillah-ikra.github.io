@@ -585,7 +585,7 @@
   }
   function showClosingNotice(){if(!closingNotice.open)closingNotice.showModal();}
   function home(){
-    main.innerHTML=`<button type="button" class="closing-open" data-action="closing-notice" aria-haspopup="dialog"><span class="closing-mark" aria-hidden="true">!</span><span>Site 26 Aralık’ta kapatılacaktır.</span></button>
+    main.innerHTML=`<button type="button" class="closing-open" data-action="closing-notice" aria-haspopup="dialog"><span class="closing-mark" aria-hidden="true">!</span><span>Site 3 Ocak’ta kapatılacaktır.</span></button>
     <section class="portal-intro">
       <h1><span class="portal-grade">3</span>. Sınıf <em>Dersleri</em></h1>
     </section>

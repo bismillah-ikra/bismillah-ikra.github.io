@@ -1678,11 +1678,11 @@ test('Ana sayfada sınav çalışma dosyaları çalışma dosyalarının alt sat
 });
 test('Kapanış duyurusu Tamam denince bir daha kendiliğinden açılmaz, düğmeyle açılır',()=>{
   const page=fs.readFileSync('dist/index.html','utf8');
-  assert.match(page,/<strong>Site 26 Aralık’ta kapatılacaktır\.<\/strong>/);
+  assert.match(page,/<strong>Site 3 Ocak’ta kapatılacaktır\.<\/strong>/);
   assert.match(page,/<p>İndirmek istediğiniz dosyaları bu tarihten önce indirebilirsiniz\.<\/p>/);
   const storage=fakeStorage(),first=harness(published,storage),dialog=first.node('closing-notice');
   assert.equal(dialog.open,true);
-  assert.match(first.html(),/data-action="closing-notice"[^>]*>.*Site 26 Aralık’ta kapatılacaktır\./);
+  assert.match(first.html(),/data-action="closing-notice"[^>]*>.*Site 3 Ocak’ta kapatılacaktır\./);
   first.node('closing-notice-ok').click();assert.equal(dialog.open,false);
   first.nav('sorular');first.nav('home');assert.equal(dialog.open,false);
   first.app.actions['closing-notice']();assert.equal(dialog.open,true);
