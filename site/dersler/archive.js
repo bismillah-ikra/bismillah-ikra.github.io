@@ -47,6 +47,9 @@
     'islam-ticaret-hukuku/calisma-dosyalari': [
       'İslam Ticaret Hukuku 211 Soru Açıklamaları.pdf'
     ],
+    'klasik-ve-cagdas-islami-dini-akimlar/calisma-dosyalari': [
+      'İslam Mezhepleri Tarihi - Özet Kitap.pdf'
+    ],
     'ornek-hadis-metinleri/calisma-dosyalari': [
       'Arapça Sıra Sayıları 1-30.pdf',
       'Örnek Hadis Metinleri - 30 Hadis Renkli Kelime Çeviri.pdf',

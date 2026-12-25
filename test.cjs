@@ -1722,11 +1722,14 @@ test('Yeni eklenen dosyalar 19 Aralıktan beri eklenenleri ders ders listeler, d
   const html=main.innerHTML,names=[...html.matchAll(/<div class="file-name"><strong>([^<]+)</g)].map(m=>m[1]);
   assert.equal(names.length,added.length);
   for(const name of ['Din-Bilim İlişkisi - 250 Sorudaki Ezber Listesi.pdf','Güncel Fıkıh - Slayttan Hazırlanmış Çalışma Dosyası.pdf','Güncel Fıkıh Kısa Özet.pdf','Güncel Fıkıh Slayt Özeti.pdf','Güncel Fıkhi Problemler – Çalışma Dosyası (Açıklamalı ve Haftalık Özetli) – Tüm Haftalar.pdf','Güncel Fıkhi Problemler – Çalışma Dosyası (Renkli ve Şemalı) – Tüm Haftalar.pdf'])assert.ok(names.includes(name),name);
+  assert.ok(names.includes('İslam Mezhepleri Tarihi - Özet Kitap.pdf'));
   assert.ok(!names.includes('İslam Ticaret Hukuku 211 Soru Açıklamaları.pdf'));
   assert.match(html,/19 Aralık’tan itibaren eklenen dosyalar/);assert.match(html,/Eklenme: 24 Aralık · /);assert.doesNotMatch(html,/Örneğin/);
   ctx.location.hash='#dersler/guncel-fikhi-problemler/calisma-dosyalari';ctx.LessonArchive.render();
   for(const file of added.filter(file=>file.course==='guncel-fikhi-problemler'&&file.folder==='calisma-dosyalari'))assert.ok(main.innerHTML.includes(file.name),file.name);
   assert.doesNotMatch(main.innerHTML,/Eklenme:/);
+  ctx.location.hash='#dersler/klasik-ve-cagdas-islami-dini-akimlar/calisma-dosyalari';ctx.LessonArchive.render();
+  assert.equal(main.innerHTML.match(/<div class="file-name"><strong>([^<]+)</)[1],'İslam Mezhepleri Tarihi - Özet Kitap.pdf');
 });
 Promise.all(pending).then(()=>console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`));
 
