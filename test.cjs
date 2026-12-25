@@ -587,9 +587,9 @@ test('Aktarılan sorular geçerli şıklar, cevap anahtarı ve açıklama içeri
   const h=harness(published,fakeStorage(),true),data=h.window.PAYLASIM_COURSE_DATA;
   assert.equal(Object.keys(data).length,14);
   assert.equal(data['klasik-ve-cagdas-islami-dini-akimlar'].questions.length,35);
-  assert.equal(data['klasik-ve-cagdas-islami-dini-akimlar-ek'].questions.length,276);
+  assert.equal(data['klasik-ve-cagdas-islami-dini-akimlar-ek'].questions.length,376);
   const counts=Object.values(data).reduce((sum,course)=>sum+course.questions.length,0);
-  assert.equal(counts,3076);
+  assert.equal(counts,3176);
   for(const id of ['din-bilim-iliskisi','islam-ticaret-hukuku-ek','klasik-ve-cagdas-islami-dini-akimlar-ek','ornek-hadis-metinleri']){
     // Örnek Hadis 14. haftada sınav tarzına uyan bir önceki haftalık soru 21. soru olarak kalır.
     assert.equal(data[id].questions.filter(q=>q.topic==='hafta-14').length,id==='ornek-hadis-metinleri'?21:20,id);
@@ -1126,7 +1126,7 @@ test('Akımlar soruları Ek sorulardadır; eski kayıtlar ve denemeler birlikte 
     const h=harness(published,storage,true);
     h.nav(first);
     if(first==='sorular/ek-sorular'){
-      assert.match(h.html(),/Klasik ve Çağdaş İslami Dini Akımlar<\/h2><span class="course-card-meta">276 soru/);
+      assert.match(h.html(),/Klasik ve Çağdaş İslami Dini Akımlar<\/h2><span class="course-card-meta">376 soru/);
       h.nav('ders/'+extraId+'/bank');
     }
     const moved=JSON.parse(storage.getItem('muskam-progress:'+extraId));
@@ -1134,6 +1134,17 @@ test('Akımlar soruları Ek sorulardadır; eski kayıtlar ve denemeler birlikte 
     assert.deepEqual(moved.bookmarks,[old.id]);assert.equal(moved.history.length,1);
     assert.equal(JSON.parse(storage.getItem('muskam-progress:'+id)).history.length,0);
   }
+});
+test('Akımlar Ek sorularında gruba atılan 100 soru ilk başlıktır ve çözülür',()=>{
+  const h=harness(published,fakeStorage(),true),id='klasik-ve-cagdas-islami-dini-akimlar-ek',set=h.window.PAYLASIM_COURSE_DATA[id];
+  const topic='100-calisma-sorusu-gruba-atilan',questions=set.questions.filter(q=>q.topic===topic);
+  assert.equal(set.topics[0].id,topic);assert.equal(set.topics[0].name,'100 Çalışma Sorusu-Gruba atılan');
+  assert.equal(questions.length,100);
+  assert.deepEqual(Array.from(questions,q=>q.number),Array.from({length:100},(_,i)=>i+1));
+  assert.equal(questions.map(q=>'ABCD'[q.correct]).join(''),'BCBCBCBBBABABBBBBBBABCBCCBBBABBBBBBBACABBABABBABABBBABBBBBBABBBBBBAABBBBBABABABBBAAAAAABBBCAABBBAABB');
+  h.nav('ders/'+id+'/academy');assert.match(h.html(),/376 soru · 16 başlık/);assert.match(h.html(),/100 Çalışma Sorusu-Gruba atılan/);
+  h.nav('ders/'+id+'/lesson/'+topic);
+  assert.equal((h.html().match(/class="bank-item"/g)||[]).length,100);
 });
 test('Akımlar ana seti 35 sınav sorusudur; haftalık ve Akademi bölümü yoktur',()=>{
   const h=harness(published,fakeStorage(),true),id='klasik-ve-cagdas-islami-dini-akimlar',set=h.window.PAYLASIM_COURSE_DATA[id];
@@ -1314,7 +1325,7 @@ test('Ders indirmeleri ana ve ek soru kümelerini PDF ve Word olarak sunar',()=>
     assert.doesNotMatch(h.html(),/soru-word\/ornek-hadis-metinleri\.docx/);
     assert.deepEqual(exported.filter(c=>c.id.endsWith('-ek-sorular')).map(c=>c.id).sort(),['batida-islam-arastirmalari-ek-sorular','din-bilim-iliskisi-ek-sorular','islam-ticaret-hukuku-ek-sorular','klasik-ve-cagdas-islami-dini-akimlar-ek-sorular','ornek-hadis-metinleri-ek-sorular']);
     assert.equal(exported.find(c=>c.id==='klasik-ve-cagdas-islami-dini-akimlar').sets[0].questions.length,35);
-    assert.equal(exported.find(c=>c.id==='klasik-ve-cagdas-islami-dini-akimlar-ek-sorular').sets[0].questions.length,276);
+    assert.equal(exported.find(c=>c.id==='klasik-ve-cagdas-islami-dini-akimlar-ek-sorular').sets[0].questions.length,376);
     assert.equal(exported.find(c=>c.id==='din-bilim-iliskisi').sets[0].questions.length,250);
     assert.deepEqual(exported.find(c=>c.id==='din-bilim-iliskisi-ek-sorular').sets.map(s=>s.questions.length),[250,342]);
     assert.equal(exported.find(c=>c.id==='ornek-hadis-metinleri').sets[0].questions.length,332);
