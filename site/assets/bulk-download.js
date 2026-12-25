@@ -7,7 +7,7 @@
   const chevron = '<svg class="bulk-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   const size = bytes => new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 1}).format(bytes / 1048576) + ' MB';
 
-  function render(key, title, note = 'ZIP olarak · Dosyalar düzenli klasörlerde') {
+  function render(key, title, note = 'ZIP olarak · Dosyalar düzenli klasörlerde', action = '') {
     const group = window.BULK_DOWNLOADS?.[key];
     if (!group) return '';
     const entries = [['pdf', 'PDF', 'Tüm PDF dosyaları'], ['word', 'W', 'Tüm Word dosyaları'], ['both', 'ZIP', 'PDF ve Word indir']];
@@ -20,7 +20,7 @@
       </a>`;
     }).join('');
     return `<section class="bulk-download">
-      <div class="bulk-heading"><strong>${esc(title)}</strong><small>${counts}</small></div>
+      <div class="bulk-heading"><strong>${esc(title)}</strong><small>${counts}</small></div>${action}
       <details class="bulk-dropdown">
         <summary class="bulk-launch">${download} Tümünü indir ${chevron}</summary>
         <div class="bulk-options">${options}<div class="bulk-note">${esc(note)}</div></div>

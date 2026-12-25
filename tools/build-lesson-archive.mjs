@@ -3,11 +3,13 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { courses, folders } from '../site/dersler/catalog.mjs';
 import { buildWord } from '../word-archive.mjs';
+import { lessonAddedDates } from './lesson-added-dates.mjs';
 
 export async function buildLessonArchive(root, output, wordOutput) {
   const wordDirectory = join(root, 'word-archive');
   const wordManifest = JSON.parse(await readFile(join(wordDirectory, 'manifest.json'), 'utf8'));
   const files = [];
+  const addedDates = lessonAddedDates(root);
   const assets = [];
   const releaseRoot = 'https://github.com/bismillah-ikra/bismillah-ikra.github.io/releases/download/';
 
@@ -36,6 +38,10 @@ export async function buildLessonArchive(root, output, wordOutput) {
           version: createHash('sha256').update(pdf).digest('hex').slice(0, 16),
           wordUrl: null
         };
+        // Henüz commit edilmemiş dosya yerel derlemede bugünün tarihini alır.
+        const addedKey = `${course}/${folder}/${filename}`;
+        const addedAt = addedDates.has(addedKey) ? addedDates.get(addedKey) : new Date().toISOString();
+        if (addedAt) record.addedAt = addedAt;
         const word = wordManifest[`${course}/${folder}/${filename}`];
         if (word) {
           const data = await buildWord(word.entries, join(wordDirectory, 'parts'));

@@ -28,6 +28,8 @@ try {
     join(root, 'tools/build-question-pdfs.mjs'), join(staging, 'soru-pdf'), join(staging, 'soru-word')
   ], { stdio: 'inherit' });
   await buildBulkDownloads(staging, wordOutput, lessonFiles);
+  const bulkData = join(staging, 'assets', 'bulk-download-data.js');
+  await writeFile(bulkData, await readFile(bulkData, 'utf8') + 'window.NEW_LESSON_COUNT = ' + lessonFiles.filter(file => file.addedAt).length + ';\n');
   const release = randomUUID();
   const versioned = path => path.split('?')[0] + '?v=' + release;
   for (const page of ['index.html', 'dersler/index.html', 'dersler/pdf.html']) {

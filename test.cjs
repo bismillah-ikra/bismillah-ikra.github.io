@@ -21,7 +21,8 @@ const D={
   source:{title:'Test kaynağı'}
 };
 const lookup=Object.fromEntries([...D.questions,...D.reinforcement].map(q=>[q.id,q]));
-let passed=0;function test(name,fn){fn();passed++;console.log('✓ '+name);}
+let passed=0;const pending=[];const done=name=>{passed++;console.log('✓ '+name);};
+function test(name,fn){const result=fn();if(result?.then)pending.push(result.then(()=>done(name)));else done(name);}
 test('Başlangıç boş; gerçek sonuç yokken temsili kayıt yok',()=>{const s=M.empty(D.version);assert.equal(Object.keys(s.records).length,0);assert.equal(s.history.length,0);});
 test('Doğru + yanlış + boş = toplam, puan doğru/toplam',()=>{
   const r=M.createRun('exam',['Q001','Q002','Q003'],1000);M.answer(r,lookup.Q001,lookup.Q001.correct);M.answer(r,lookup.Q002,(lookup.Q002.correct+1)%4);
@@ -1706,5 +1707,26 @@ test('Ders listesinde Ek Dersler kutusu Hadis, Kelam ve Tefsir kutularını doğ
   ctx.location.hash='#dersler/ek-dersler/tefsir';ctx.LessonArchive.render();
   assert.match(main.innerHTML,/<a class="back-link" href="#dersler">.*Ders listesine dön<\/a>/);
 });
-console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`);
+test('Yeni eklenen dosyalar 19 Aralıktan beri eklenenleri ders ders listeler, dosyalar bölümlerinde de kalır',async()=>{
+  const main={innerHTML:'',addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
+  const json=fs.readFileSync('./dist/dersler/files.json','utf8'),{files}=JSON.parse(json);
+  const added=files.filter(file=>file.addedAt);
+  const ctx=vm.createContext({console,Intl,URL,Date,encodeURIComponent,location:{hash:'#dersler',href:'http://127.0.0.1/'},fetch:async()=>({ok:true,json:async()=>JSON.parse(json)}),document:{getElementById:()=>main,querySelector:()=>null,addEventListener(){}}});
+  ctx.window=ctx;
+  for(const file of ['dersler/courses.js','assets/bulk-download-data.js','assets/bulk-download.js','dersler/archive.js'])vm.runInContext(fs.readFileSync('./dist/'+file,'utf8'),ctx);
+  assert.equal(ctx.NEW_LESSON_COUNT,added.length);
+  ctx.LessonArchive.render();
+  assert.match(main.innerHTML,new RegExp('<a class="new-files-link" href="#dersler/yeni-eklenenler">[^]*?Yeni eklenen dosyalar<span class="new-files-count" aria-hidden="true">'+added.length+'<[^]*?Tümünü indir'));
+  ctx.location.hash='#dersler/yeni-eklenenler';ctx.LessonArchive.render();
+  await new Promise(resolve=>setImmediate(resolve));
+  const html=main.innerHTML,names=[...html.matchAll(/<div class="file-name"><strong>([^<]+)</g)].map(m=>m[1]);
+  assert.equal(names.length,added.length);
+  for(const name of ['Din-Bilim İlişkisi - 250 Sorudaki Ezber Listesi.pdf','Güncel Fıkıh - Slayttan Hazırlanmış Çalışma Dosyası.pdf','Güncel Fıkıh Kısa Özet.pdf','Güncel Fıkıh Slayt Özeti.pdf','Güncel Fıkhi Problemler – Çalışma Dosyası (Açıklamalı ve Haftalık Özetli) – Tüm Haftalar.pdf','Güncel Fıkhi Problemler – Çalışma Dosyası (Renkli ve Şemalı) – Tüm Haftalar.pdf'])assert.ok(names.includes(name),name);
+  assert.ok(!names.includes('İslam Ticaret Hukuku 211 Soru Açıklamaları.pdf'));
+  assert.match(html,/19 Aralık’tan itibaren eklenen dosyalar/);assert.match(html,/Eklenme: 24 Aralık · /);assert.doesNotMatch(html,/Örneğin/);
+  ctx.location.hash='#dersler/guncel-fikhi-problemler/calisma-dosyalari';ctx.LessonArchive.render();
+  for(const file of added.filter(file=>file.course==='guncel-fikhi-problemler'&&file.folder==='calisma-dosyalari'))assert.ok(main.innerHTML.includes(file.name),file.name);
+  assert.doesNotMatch(main.innerHTML,/Eklenme:/);
+});
+Promise.all(pending).then(()=>console.log(`\n${passed} test grubu geçti. Gerçek tarayıcı render testi yapılmadı.`));
 

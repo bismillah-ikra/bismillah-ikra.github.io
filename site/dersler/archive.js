@@ -3,6 +3,7 @@
   const { courses, extraCourseIds, folders } = globalThis.PaylasimCatalog;
 
   const extrasUrl = '#dersler/ek-dersler';
+  const newFilesUrl = '#dersler/yeni-eklenenler';
   const icons = {
     book: '<path d="M12 6c-2-1.6-5-2-9-1v13c3.5-1 6.6-.6 9 1 2.4-1.6 5.5-2 9-1V5c-4-1-7-.6-9 1v13"/>',
     folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -10,7 +11,8 @@
     back: '<path d="M20 12H5m6-6-6 6 6 6"/>',
     openFile: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2"/>',
     download: '<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
-    chevron: '<path d="m9 6 6 6-6 6"/>'
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    newFile: '<path d="M14 3H6v18h12V7z"/><path d="M12 11v6m-3-3h6"/>'
   };
   const main = document.getElementById('main');
   const courseById = new Map(courses);
@@ -22,6 +24,7 @@
     (extraCourseIds.has(id) ? extrasUrl : '#dersler') + '/' + id + (folder ? '/' + folder : '');
   const currentPage = () => location.hash || '#dersler';
   const numberFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+  const addedDate = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
   const fileNameOrder = new Intl.Collator('tr-TR', { numeric: true });
   const availableFolders = course => Object.entries(folders).filter(([key, folder]) => key !== 'sinav-hazirligi' && (!folder.course || folder.course === course));
 
@@ -91,9 +94,12 @@
       <h2 id="extras-title">Ek Dersler</h2>
       <div class="course-grid">${extraCards}</div>
     </section>`;
+    const newCount = window.NEW_LESSON_COUNT;
+    const newFilesLink = newCount ? `
+      <a class="new-files-link" href="${newFilesUrl}">${icon('newFile')}Yeni eklenen dosyalar<span class="new-files-count" aria-hidden="true">${newCount}</span><span class="sr-only">, ${newCount} dosya</span></a>` : '';
     main.innerHTML = `
       <h1 class="course-list-heading">Dersler</h1>
-      ${window.BulkDownload?.render('lessons/all','Tüm ders dosyaları') || ''}
+      ${window.BulkDownload?.render('lessons/all','Tüm ders dosyaları',undefined,newFilesLink) || ''}
       <section class="course-grid" aria-label="Ders listesi">${cards}${extras}</section>`;
   }
 
@@ -119,32 +125,56 @@
     </details>`;
   }
 
-  function showFolder(course, folder) {
-    const records = forFolder(course, folder);
-    const switches = availableFolders(course).map(([key, value]) =>
-      `<a href="${courseUrl(course, key)}"${key === folder ? ' aria-current="page"' : ''}>${icon(value.icon)}<span>${value.title}${fileListState === 'ready' && course !== 'guncel-fikhi-problemler' ? ` <span class="switcher-count">· ${forFolder(course, key).length}</span>` : ''}</span></a>`).join('');
-    const rows = records.map(record => `
+  function fileRow(record, dated = false) {
+    return `
       <div class="file" role="listitem">
         <span class="file-icon">PDF</span>
         <div class="file-name"><strong>${esc(record.name)}</strong>
-          <span class="meta">${numberFormat.format(record.size / 1024)} KB</span>
+          <span class="meta">${dated ? `Eklenme: ${addedDate.format(new Date(record.addedAt))} · ` : ''}${numberFormat.format(record.size / 1024)} KB</span>
         </div>
         <div class="file-actions">
           ${record.testUrl ? `<a class="file-action" href="${esc(record.testUrl)}">Testi çöz</a>` : ''}
           <a class="file-action file-open" href="./dersler/pdf.html?file=${encodeURIComponent(record.url)}&amp;version=${encodeURIComponent(record.version)}&amp;back=${encodeURIComponent(currentPage())}" aria-label="${esc(record.name)} dosyasını aç">${icon('openFile')}Aç</a>
           ${downloadActions(record)}
         </div>
-      </div>`).join('');
-    let fileList;
-    if (fileListState === 'loading') {
-      fileList = '<div class="files empty" role="status">Dosyalar yükleniyor…</div>';
-    } else if (fileListState === 'error') {
-      fileList = '<div class="files empty" role="status">Dosya listesi yüklenemedi. Sayfayı yenileyip tekrar dene.</div>';
-    } else if (records.length) {
-      fileList = `<div class="files" role="list" aria-label="PDF dosyaları">${rows}</div>`;
-    } else {
-      fileList = '<div class="files empty">Bu bölümde henüz PDF yok.</div>';
-    }
+      </div>`;
+  }
+
+  function fileListStatus() {
+    if (fileListState === 'loading') return '<div class="files empty" role="status">Dosyalar yükleniyor…</div>';
+    if (fileListState === 'error') return '<div class="files empty" role="status">Dosya listesi yüklenemedi. Sayfayı yenileyip tekrar dene.</div>';
+    return '';
+  }
+
+  // 19 Aralık'tan beri eklenen dosyalar. Kendi bölümlerinde de aynen durur; liste derlemede güncellenir.
+  function showNewFiles() {
+    const groups = courses.map(([id, name]) => {
+      const records = files.filter(file => file.course === id && file.addedAt)
+        .sort((left, right) => right.addedAt.localeCompare(left.addedAt) || fileNameOrder.compare(left.name, right.name));
+      return records.length ? `
+      <section class="new-files-course">
+        <h2>${esc(name)} <span>${records.length} dosya</span></h2>
+        <div class="files" role="list" aria-label="${esc(name)} yeni dosyaları">${records.map(record => fileRow(record, true)).join('')}</div>
+      </section>` : '';
+    }).join('');
+    main.innerHTML = archiveNav({}) + `
+      <h1 class="course-list-heading">19 Aralık’tan itibaren eklenen dosyalar</h1>
+      <div class="new-files-note" role="note">
+        <strong>Daha önce “Tümünü indir” düğmesine bastıysanız</strong>
+        <p>İndirdiğiniz tarihten sonra eklenen dosyalar sizde yoktur. Eksik dosyaları aşağıdan tek tek indirebilirsiniz.</p>
+        <p>“Tümünü indir” düğmesine şimdi basarsanız bu dosyalar da iner.</p>
+      </div>
+      ${fileListStatus() || groups || '<div class="files empty">Henüz yeni dosya yok.</div>'}`;
+  }
+
+  function showFolder(course, folder) {
+    const records = forFolder(course, folder);
+    const switches = availableFolders(course).map(([key, value]) =>
+      `<a href="${courseUrl(course, key)}"${key === folder ? ' aria-current="page"' : ''}>${icon(value.icon)}<span>${value.title}${fileListState === 'ready' && course !== 'guncel-fikhi-problemler' ? ` <span class="switcher-count">· ${forFolder(course, key).length}</span>` : ''}</span></a>`).join('');
+    const rows = records.map(record => fileRow(record)).join('');
+    const fileList = fileListStatus() || (records.length
+      ? `<div class="files" role="list" aria-label="PDF dosyaları">${rows}</div>`
+      : '<div class="files empty">Bu bölümde henüz PDF yok.</div>');
     const previousExamFormat = main.querySelector('.exam-format');
     const examFormatHadFocus = previousExamFormat?.contains(document.activeElement);
     main.innerHTML = archiveNav({ course }) + `
@@ -176,7 +206,8 @@
     const course = inExtras ? item : section;
     const folder = inExtras ? nestedFolder : item;
     if (course === 'ornek-hadis-metinleri' && folder === 'sinav-hazirligi') { location.replace('#ders/ornek-hadis-metinleri/sinav-hazirligi'); return; }
-    if (inExtras && !extraCourseIds.has(course)) showExtraCourses();
+    if (section === 'yeni-eklenenler') showNewFiles();
+    else if (inExtras && !extraCourseIds.has(course)) showExtraCourses();
     else if (!courseById.has(course)) showCourses();
     else if (Object.hasOwn(folders, folder) && (!folders[folder].course || folders[folder].course === course)) showFolder(course, folder);
     else showFolder(course, availableFolders(course)[0][0]);

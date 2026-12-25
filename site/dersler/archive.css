@@ -202,3 +202,11 @@
 @media (max-width: 360px) {
   :root[data-page="dersler"] .switcher a svg { display: none; }
 }
+
+.new-files-note { margin: 4px 0 22px; padding: 14px 16px; border: 1px solid #e0c27a; border-left: 4px solid #c8922a; border-radius: 12px; background: #fff7e0; color: #4a3710; font-size: 15px; line-height: 1.55; }
+.new-files-note strong { font-size: 16px; }
+.new-files-note p { margin: 5px 0 0; }
+.new-files-course { margin-top: 20px; }
+.new-files-course h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 9px; font-size: 18px; }
+.new-files-course h2 span { color: var(--muted); font-size: 13px; font-weight: 500; }
+:root[data-theme="dark"] .new-files-note { border-color: #6b5c2e; border-left-color: #e2b659; background: #33301f; color: #f3e6c0; }

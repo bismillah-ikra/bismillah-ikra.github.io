@@ -25,3 +25,10 @@
   .bulk-dropdown { position:static; }
   .bulk-options { position:static; width:100%; margin-top:8px; }
 }
+.new-files-link { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 12px; border:1px solid var(--accent); border-radius:9px; background:var(--paper); color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }
+.new-files-link:hover { background:var(--accent-soft); }
+.new-files-link svg { width:18px; height:18px; }
+.new-files-count { display:grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:var(--accent); color:var(--paper); font-size:12px; }
+@media (max-width:700px) {
+  .new-files-link { display:flex; width:100%; margin-top:8px; }
+}
