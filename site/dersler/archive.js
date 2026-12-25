@@ -161,7 +161,7 @@
       </section>` : '';
     }).join('');
     main.innerHTML = archiveNav({}) + `
-      <h1 class="course-list-heading">19 Aralık’tan itibaren eklenen dosyalar</h1>
+      <h1 class="course-list-heading">19 Aralık’tan sonra eklenen dosyalar</h1>
       <div class="new-files-note" role="note">
         <strong>Daha önce “Tümünü indir” düğmesine bastıysanız</strong>
         <p>İndirdiğiniz tarihten sonra eklenen dosyalar sizde yoktur. Eksik dosyaları aşağıdan tek tek indirebilirsiniz.</p>
